@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Users,
   Download,
@@ -10,11 +11,16 @@ import {
   UserCheck,
   CheckCircle2,
   AlertCircle,
+  Link2,
+  Copy,
+  Check,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { GRADES, PS_CATEGORIES, LEVELS, DRIVE_FOLDERS } from '@shared/constants.js';
 import TeacherAiPanel from '../components/TeacherAiPanel.jsx';
+import { buildExerciseLinks, copyTextToClipboard, isTeacherAiExercise } from '../utils/exerciseLinks.js';
 
 export default function TeacherPage() {
   const { user } = useAuth();
@@ -30,17 +36,21 @@ export default function TeacherPage() {
 
   // Exercises manager
   const [exercises, setExercises] = useState([]);
+  const [exerciseFilter, setExerciseFilter] = useState('all'); // 'all' | 'custom' | 'seed'
+  const [exerciseQuery, setExerciseQuery] = useState('');
+  const [copiedExKey, setCopiedExKey] = useState('');
   const [newEx, setNewEx] = useState({
     title: '',
     category: 'lam-quen',
     grade: 7,
     level: 'co-ban',
-    folderId: '07-DU-AN-THIET-KE',
+    folderId: '07-DU-AN-THIET-KE-THUC-TE',
     description: '',
     xpReward: 80,
     tasksText: 'Thiết lập kích thước Canvas 800x600\nThêm chữ tiêu đề rõ ràng',
   });
   const [exMsg, setExMsg] = useState('');
+  const [createdEx, setCreatedEx] = useState(null);
 
   // Multi-teacher manager
   const [teachers, setTeachers] = useState([]);
@@ -100,9 +110,10 @@ export default function TeacherPage() {
   async function handleAddExercise(e) {
     e.preventDefault();
     setExMsg('');
+    setCreatedEx(null);
     try {
       const tasks = newEx.tasksText.split('\n').map((s) => s.trim()).filter(Boolean);
-      await api.createExercise({
+      const { exercise } = await api.createExercise({
         title: newEx.title,
         category: newEx.category,
         grade: Number(newEx.grade),
@@ -181,12 +192,49 @@ export default function TeacherPage() {
         },
       });
       setNewEx({ ...newEx, title: '', description: '' });
+      setCreatedEx(exercise);
       setExMsg('Đã thêm bài tập thực hành mới thành công!');
       await loadExercises();
     } catch (err) {
       setExMsg(err.message);
     }
   }
+
+  async function handleCopyExLink(text, key) {
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedExKey(key);
+      setTimeout(() => setCopiedExKey((prev) => (prev === key ? '' : prev)), 2200);
+    }
+  }
+
+  const customExercisesCount = useMemo(
+    () => exercises.filter((ex) => isTeacherAiExercise(ex)).length,
+    [exercises]
+  );
+
+  const visibleExercises = useMemo(() => {
+    const q = exerciseQuery.trim().toLowerCase();
+    return [...exercises]
+      .sort((a, b) => {
+        const aCustom = isTeacherAiExercise(a) ? 1 : 0;
+        const bCustom = isTeacherAiExercise(b) ? 1 : 0;
+        if (aCustom !== bCustom) return bCustom - aCustom;
+        if (aCustom && bCustom) {
+          return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        }
+        return (a.tiet || 99) - (b.tiet || 99) || a.grade - b.grade;
+      })
+      .filter((ex) => {
+        if (exerciseFilter === 'custom' && !isTeacherAiExercise(ex)) return false;
+        if (exerciseFilter === 'seed' && isTeacherAiExercise(ex)) return false;
+        if (!q) return true;
+        return (
+          String(ex.title || '').toLowerCase().includes(q) ||
+          String(ex.id || '').toLowerCase().includes(q)
+        );
+      });
+  }, [exercises, exerciseFilter, exerciseQuery]);
 
   async function handleCreateTeacher(e) {
     e.preventDefault();
@@ -355,7 +403,13 @@ export default function TeacherPage() {
         </div>
       )}
 
-      {tab === 'ai' && <TeacherAiPanel onPublished={loadExercises} />}
+      {tab === 'ai' && (
+        <TeacherAiPanel
+          exercises={exercises}
+          onPublished={loadExercises}
+          onDeleted={loadExercises}
+        />
+      )}
 
       {tab === 'exercises' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -408,35 +462,138 @@ export default function TeacherPage() {
               onChange={(e) => setNewEx({ ...newEx, tasksText: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
-            {exMsg && <div className="text-xs font-semibold text-emerald-700">{exMsg}</div>}
+            {exMsg && (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs font-semibold text-emerald-800 space-y-1.5">
+                <div>{exMsg}</div>
+                {createdEx && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyExLink(buildExerciseLinks(createdEx.id).studioUrl, `new-${createdEx.id}`)}
+                      className="rounded-lg bg-[#185ABD] px-2.5 py-1 text-[11px] font-bold text-white"
+                    >
+                      {copiedExKey === `new-${createdEx.id}` ? '✓ Đã chép Link' : 'Sao chép Link gửi HS'}
+                    </button>
+                    <Link
+                      to={buildExerciseLinks(createdEx.id).studioRoute}
+                      className="rounded-lg bg-[#16A34A] px-2.5 py-1 text-[11px] font-bold text-white"
+                    >
+                      Mở bài ngay
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
             <button type="submit" className="w-full rounded-xl bg-[#185ABD] py-2.5 text-sm font-bold text-white hover:bg-[#13489B]">
               Lưu bài tập mới
             </button>
           </form>
 
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5 shadow-sm">
-            <h3 className="font-display text-base font-bold text-slate-900">Danh sách Bài tập hiện có</h3>
-            {exercises.map((ex) => (
-              <div key={ex.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
-                <div>
-                  <div className="text-xs text-slate-500">
-                    Lớp {ex.grade} • {ex.category} • +{ex.xpReward} XP
-                  </div>
-                  <div className="font-bold text-sm text-slate-900">{ex.title}</div>
-                </div>
-                <button
-                  onClick={async () => {
-                    if (window.confirm(`Xóa bài "${ex.title}"?`)) {
-                      await api.deleteExercise(ex.id);
-                      await loadExercises();
-                    }
-                  }}
-                  className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-base font-bold text-slate-900 flex items-center gap-1.5">
+                <Link2 className="h-4 w-4 text-[#185ABD]" /> Quản lý Bài tập &amp; Link giao bài ({visibleExercises.length})
+              </h3>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                {[
+                  { id: 'all', label: `Tất cả (${exercises.length})` },
+                  { id: 'custom', label: `🤖 Bài AI / GV (${customExercisesCount})` },
+                  { id: 'seed', label: 'Bài PPCT mặc định' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setExerciseFilter(f.id)}
+                    className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                      exerciseFilter === f.id
+                        ? 'bg-[#185ABD] text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <input
+              value={exerciseQuery}
+              onChange={(e) => setExerciseQuery(e.target.value)}
+              placeholder="Tìm theo tên bài tập hoặc mã ID..."
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+            />
+
+            <div className="space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
+              {visibleExercises.map((ex) => {
+                const links = buildExerciseLinks(ex.id);
+                const isCustom = isTeacherAiExercise(ex);
+                return (
+                  <div key={ex.id} className="rounded-xl border border-slate-200 p-3 space-y-2 bg-slate-50/50">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                          {isCustom && (
+                            <span className="rounded-md bg-purple-100 text-purple-800 px-2 py-0.5 font-bold">
+                              {String(ex.id).startsWith('ex-ai-') ? '🤖 AI Gemini tạo' : '✏️ GV tự tạo'}
+                            </span>
+                          )}
+                          {ex.ppctLabel && (
+                            <span className="rounded-md bg-[#001E36] text-[#31A8FF] px-2 py-0.5 font-bold">{ex.ppctLabel}</span>
+                          )}
+                          <span>Lớp {ex.grade} • {ex.category} • +{ex.xpReward} XP</span>
+                        </div>
+                        <div className="font-bold text-sm text-slate-900 mt-0.5">{ex.title}</div>
+                      </div>
+                      <button
+                        onClick={async () => {
+                          if (window.confirm(`Xóa bài "${ex.title}"?`)) {
+                            await api.deleteExercise(ex.id);
+                            await loadExercises();
+                          }
+                        }}
+                        title="Xóa bài tập"
+                        className="rounded-lg border border-red-200 bg-white p-2 text-red-600 hover:bg-red-50 shrink-0"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <input
+                        readOnly
+                        value={links.studioUrl}
+                        onClick={(e) => e.target.select()}
+                        className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-mono text-slate-700"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleCopyExLink(links.studioUrl, `list-studio-${ex.id}`)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#185ABD] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#13489B]"
+                      >
+                        {copiedExKey === `list-studio-${ex.id}` ? (
+                          <><Check className="h-3 w-3" /> Đã chép</>
+                        ) : (
+                          <><Copy className="h-3 w-3" /> Copy Link</>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyExLink(links.examUrl, `list-exam-${ex.id}`)}
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        {copiedExKey === `list-exam-${ex.id}` ? '✓ Đã chép Thi' : 'Link Thi'}
+                      </button>
+                      <Link
+                        to={links.studioRoute}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#16A34A] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        <ExternalLink className="h-3 w-3" /> Mở bài
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

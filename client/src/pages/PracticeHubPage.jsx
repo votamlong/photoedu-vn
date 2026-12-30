@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Brush, Clock, Trophy, Download, Play, Filter } from 'lucide-react';
 import { api } from '../services/api.js';
 import { GRADES, LEVELS, PS_CATEGORIES } from '@shared/constants.js';
+import { isTeacherAiExercise } from '../utils/exerciseLinks.js';
 
 export default function PracticeHubPage() {
   const [searchParams] = useSearchParams();
@@ -11,14 +12,22 @@ export default function PracticeHubPage() {
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [level, setLevel] = useState('');
   const [ppctOnly, setPpctOnly] = useState(false);
+  const [aiOnly, setAiOnly] = useState(false);
 
   useEffect(() => {
     api.getExercises({ grade, category, level }).then((res) => {
-      let list = res.exercises || [];
+      let list = [...(res.exercises || [])];
       if (ppctOnly) list = list.filter((e) => Boolean(e.tiet));
+      if (aiOnly) list = list.filter((e) => isTeacherAiExercise(e));
+      list.sort((a, b) => {
+        const aAi = isTeacherAiExercise(a) ? 1 : 0;
+        const bAi = isTeacherAiExercise(b) ? 1 : 0;
+        if (aAi !== bAi) return bAi - aAi;
+        return 0;
+      });
       setExercises(list);
     });
-  }, [grade, category, level, ppctOnly]);
+  }, [grade, category, level, ppctOnly, aiOnly]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 space-y-6">
@@ -61,6 +70,15 @@ export default function PracticeHubPage() {
             >
               {ppctOnly ? '✓ Đang lọc PPCT ICDL 9' : 'Chỉ Bài TH PPCT ICDL 9'}
             </button>
+            <button
+              type="button"
+              onClick={() => setAiOnly((v) => !v)}
+              className={`rounded-xl px-3 py-2 text-sm font-bold transition ${
+                aiOnly ? 'bg-purple-500 text-white' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25'
+              }`}
+            >
+              {aiOnly ? '✓ Đang lọc Bài GV / AI' : '🤖 Bài GV / AI giao'}
+            </button>
           </div>
         </div>
       </div>
@@ -83,6 +101,9 @@ export default function PracticeHubPage() {
                     {catObj?.label}
                   </span>
                   <div className="flex items-center gap-1.5 text-[11px] font-bold">
+                    {isTeacherAiExercise(ex) && (
+                      <span className="rounded-md bg-purple-100 px-2 py-0.5 text-purple-800">🤖 GV / AI giao</span>
+                    )}
                     {ex.ppctLabel && (
                       <span className="rounded-md bg-[#001E36] px-2 py-0.5 text-[#31A8FF]">{ex.ppctLabel}</span>
                     )}

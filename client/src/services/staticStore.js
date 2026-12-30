@@ -270,6 +270,7 @@ export const staticStore = {
       starterState: payload.starterState || { width: 800, height: 600, backgroundColor: '#FFFFFF', layers: [] },
       solutionState: payload.solutionState || { width: 800, height: 600, backgroundColor: '#FFFFFF', layers: [] },
       rubric: payload.rubric || {},
+      createdBy: payload.createdBy ?? 1,
       createdAt: new Date().toISOString(),
     };
     store.exercises.push(newEx);

@@ -259,6 +259,7 @@ export async function handleGithubDbApi({
       starterState: b.starterState || { width: 800, height: 600, backgroundColor: '#FFFFFF', layers: [] },
       solutionState: b.solutionState || { width: 800, height: 600, backgroundColor: '#FFFFFF', layers: [] },
       rubric: b.rubric || {},
+      createdBy: authUser.id,
       createdAt: new Date().toISOString(),
     };
 
