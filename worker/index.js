@@ -299,8 +299,11 @@ async function ensureD1Ready(db) {
 }
 
 function formatExerciseRow(row) {
+  const seedMeta = EXERCISES.find((e) => e.id === row.id);
   return {
     id: row.id,
+    tiet: seedMeta?.tiet ?? null,
+    ppctLabel: seedMeta?.ppctLabel ?? null,
     category: row.category,
     grade: row.grade,
     level: row.level,
@@ -587,7 +590,10 @@ async function handleApi(request, env, ctx, fetchImpl = fetch) {
     }
     sql += ' ORDER BY grade ASC, id ASC';
     const rows = await db.prepare(sql).bind(...params).all();
-    return jsonResponse({ exercises: (rows.results || []).map(formatExerciseRow) }, 200, request);
+    const list = (rows.results || [])
+      .map(formatExerciseRow)
+      .sort((a, b) => (a.tiet || 99) - (b.tiet || 99) || a.grade - b.grade);
+    return jsonResponse({ exercises: list }, 200, request);
   }
 
   const starterMatch = url.pathname.match(/^\/api\/exercises\/([^/]+)\/starter-file$/);

@@ -11,5 +11,12 @@
   },
   "build": {
     "command": "node scripts/build-static.mjs"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "photoedu-db",
+      "database_id": "ed5081f4-fd88-4a31-b30e-d41c63ef38d2"
+    }
+  ]
 }

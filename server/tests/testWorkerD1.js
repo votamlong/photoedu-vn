@@ -63,6 +63,40 @@ const regRes = await worker.fetch(
 assert.equal(regRes.status, 201);
 const { token: hsToken } = await regRes.json();
 
+// Verify password change persists across sessions (new password works, old password rejected)
+const chPwdRes = await worker.fetch(
+  new Request('https://photoedu-vn.workers.dev/api/auth/change-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${hsToken}` },
+    body: JSON.stringify({ currentPassword: '123456', newPassword: 'newpass789' }),
+  }),
+  env,
+  {}
+);
+assert.equal(chPwdRes.status, 200);
+
+const oldLoginRes = await worker.fetch(
+  new Request('https://photoedu-vn.workers.dev/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'hs_d1_test', password: '123456' }),
+  }),
+  env,
+  {}
+);
+assert.equal(oldLoginRes.status, 401);
+
+const newLoginRes = await worker.fetch(
+  new Request('https://photoedu-vn.workers.dev/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'hs_d1_test', password: 'newpass789' }),
+  }),
+  env,
+  {}
+);
+assert.equal(newLoginRes.status, 200);
+
 console.log('3. Testing D1 Auto-Grader + Analytics...');
 const ex = EXERCISES[4];
 const gRes = await worker.fetch(
