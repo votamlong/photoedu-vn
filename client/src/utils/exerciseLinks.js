@@ -8,7 +8,7 @@ export function buildExerciseLinks(exerciseId) {
   const examRoute = `/studio/${safeId}?desktop=1&exam=1`;
   const origin =
     typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname === '/' ? '' : window.location.pathname.replace(/\/$/, '')}`
+      ? `${window.location.origin}${window.location.pathname === '/' ? '/' : `${window.location.pathname.replace(/\/$/, '')}/`}`
       : '';
   return {
     studioRoute,
