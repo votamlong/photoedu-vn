@@ -3,6 +3,7 @@ import {
   generatePhotoshopExerciseWithGemini,
   analyzePhotoshopSelectionWithGemini,
 } from '../shared/geminiAi.js';
+import { exportPsdBuffer, parsePsdBuffer } from '../shared/psdCodec.js';
 import { createGithubDbClient } from './githubDb.js';
 
 function arrayBufferToBase64(ab) {
@@ -196,7 +197,7 @@ export async function handleGithubDbApi({
     return jsonResponse({ exercises: list }, 200, request);
   }
 
-  // EXERCISES: STARTER / SOLUTION .pedu.json DOWNLOAD
+  // EXERCISES: STARTER / SOLUTION (.psd or .pedu.json) DOWNLOAD
   const starterMatch = url.pathname.match(/^\/api\/exercises\/([^/]+)\/starter-file$/);
   if (starterMatch && request.method === 'GET') {
     const id = decodeURIComponent(starterMatch[1]);
@@ -204,20 +205,33 @@ export async function handleGithubDbApi({
     const ex = gh.getMergedExercises(db).find((e) => e.id === id);
     if (!ex) return jsonResponse({ error: 'Không tìm thấy bài tập.' }, 404, request);
     const isSol = url.searchParams.get('type') === 'solution';
+    const format = String(url.searchParams.get('format') || 'psd').toLowerCase();
     const state = isSol ? ex.solutionState : ex.starterState;
     const prefix = isSol ? 'LoiGiai' : 'BaiTap';
-    const payload = {
-      format: 'photoedu-project',
-      version: 1,
-      exerciseId: ex.id,
-      title: ex.title,
-      exportedAt: new Date().toISOString(),
-      ...state,
-    };
-    return new Response(JSON.stringify(payload, null, 2), {
+
+    if (format === 'json') {
+      const payload = {
+        format: 'photoedu-project',
+        version: 1,
+        exerciseId: ex.id,
+        title: ex.title,
+        exportedAt: new Date().toISOString(),
+        ...state,
+      };
+      return new Response(JSON.stringify(payload, null, 2), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${prefix}-${ex.id}.pedu.json"`,
+          ...corsHeaders(request),
+        },
+      });
+    }
+
+    const psdBytes = exportPsdBuffer(state);
+    return new Response(psdBytes, {
       headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${prefix}-${ex.id}.pedu.json"`,
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': `attachment; filename="${prefix}-${ex.id}.psd"`,
         ...corsHeaders(request),
       },
     });
@@ -314,7 +328,7 @@ export async function handleGithubDbApi({
     const { db } = await gh.readDb();
     const ex = gh.getMergedExercises(db).find((e) => e.id === id);
     if (!ex) return jsonResponse({ error: 'Không tìm thấy bài tập.' }, 404, request);
-    const { state, dryRun = false, mode = 'studio' } = await request.json();
+    const { state, dryRun = false, mode = 'studio', fileName = '' } = await request.json();
     if (!state) return jsonResponse({ error: 'Thiếu dữ liệu dự án Photoshop.' }, 400, request);
 
     const report = gh.gradePhotoshop(state, ex.rubric);
@@ -342,7 +356,7 @@ export async function handleGithubDbApi({
         layer2Score: report.layer2Score,
         passed: Boolean(report.passed),
         xpEarned,
-        fileName: '',
+        fileName: String(fileName || ''),
         createdAt: new Date().toISOString(),
       });
       gh.awardBadgesAndXp(mutDb, authUser.id, xpEarned, { category: ex.category, score: report.totalScore });
@@ -352,7 +366,7 @@ export async function handleGithubDbApi({
     return jsonResponse({ report, xpEarned: result.xpEarned, user: result.user }, 200, request);
   }
 
-  // GRADE UPLOAD (.pedu.json)
+  // GRADE UPLOAD (.psd or .pedu.json)
   const gradeUploadMatch = url.pathname.match(/^\/api\/grade\/([^/]+)\/upload$/);
   if (gradeUploadMatch && request.method === 'POST') {
     const id = decodeURIComponent(gradeUploadMatch[1]);
@@ -363,14 +377,25 @@ export async function handleGithubDbApi({
     const formData = await request.formData();
     const file = formData.get('file');
     if (!file || typeof file === 'string') {
-      return jsonResponse({ error: 'Vui lòng chọn tệp dự án .pedu.json.' }, 400, request);
+      return jsonResponse({ error: 'Vui lòng chọn tệp Adobe Photoshop (.psd) hoặc .pedu.json.' }, 400, request);
     }
 
     try {
-      const txt = await file.text();
-      const parsedState = JSON.parse(txt);
-      if (!Array.isArray(parsedState?.layers)) {
-        throw new Error('Tệp JSON không chứa cấu trúc layers của PhotoEdu Studio.');
+      const ab = await file.arrayBuffer();
+      const u8 = new Uint8Array(ab);
+      const isPsd =
+        file.name.toLowerCase().endsWith('.psd') ||
+        (u8.length >= 4 && u8[0] === 0x38 && u8[1] === 0x42 && u8[2] === 0x50 && u8[3] === 0x53);
+
+      let parsedState;
+      if (isPsd) {
+        parsedState = parsePsdBuffer(u8);
+      } else {
+        const txt = new TextDecoder('utf-8').decode(u8);
+        parsedState = JSON.parse(txt);
+        if (!Array.isArray(parsedState?.layers)) {
+          throw new Error('Tệp JSON không chứa cấu trúc layers của PhotoEdu Studio.');
+        }
       }
       const report = gh.gradePhotoshop(parsedState, ex.rubric);
       const dryRun = formData.get('dryRun') === 'true';

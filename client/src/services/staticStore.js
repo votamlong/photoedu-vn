@@ -1,6 +1,7 @@
 import { calculateLevelFromXp } from '@shared/constants.js';
 import { gradePhotoshop } from '@shared/autoGrader.js';
 import { computePhotoshopStudentAnalytics } from '@shared/studentAnalytics.js';
+import { parsePsdBuffer } from '@shared/psdCodec.js';
 import {
   STATIC_USERS_SEED,
   STATIC_SUBMISSIONS_SEED,
@@ -324,10 +325,21 @@ export const staticStore = {
     const store = loadStore();
     const ex = store.exercises.find((e) => e.id === exerciseId);
     if (!ex) throw new Error('Không tìm thấy bài tập.');
-    const text = await file.text();
-    const parsedState = JSON.parse(text);
-    if (!Array.isArray(parsedState?.layers)) {
-      throw new Error('Tệp JSON không đúng định dạng dự án PhotoEdu (.pedu.json).');
+    const ab = await file.arrayBuffer();
+    const u8 = new Uint8Array(ab);
+    const isPsd =
+      file.name.toLowerCase().endsWith('.psd') ||
+      (u8.length >= 4 && u8[0] === 0x38 && u8[1] === 0x42 && u8[2] === 0x50 && u8[3] === 0x53);
+
+    let parsedState;
+    if (isPsd) {
+      parsedState = parsePsdBuffer(u8);
+    } else {
+      const text = new TextDecoder('utf-8').decode(u8);
+      parsedState = JSON.parse(text);
+      if (!Array.isArray(parsedState?.layers)) {
+        throw new Error('Tệp JSON không đúng định dạng dự án PhotoEdu (.pedu.json).');
+      }
     }
     const report = gradePhotoshop(parsedState, ex.rubric);
     const res = await this.gradeStudio(token, exerciseId, { state: parsedState, dryRun: false, mode: 'upload' });

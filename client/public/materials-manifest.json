@@ -1,205 +1,225 @@
-[
-  {
-    "id": "01-LAM-QUEN-PHOTOSHOP",
-    "order": 1,
-    "name": "01-LAM-QUEN-PHOTOSHOP",
-    "title": "Làm quen Photoshop, Canvas & Phím tắt",
-    "description": "Không gian làm việc Photoshop, thanh Toolbars, Crop/Resize, Zoom/Hand và bộ phím tắt V, M, C, B, T.",
-    "grades": [
-      6
-    ],
-    "icon": "Compass",
-    "color": "#185ABD",
-    "files": [
-      {
-        "id": "01-LAM-QUEN-PHOTOSHOP/Cam-nang-Phim-tat-Photoshop-Co-ban.html",
-        "folderId": "01-LAM-QUEN-PHOTOSHOP",
-        "fileName": "Cam-nang-Phim-tat-Photoshop-Co-ban.html",
-        "ext": "html",
-        "sizeBytes": 581,
-        "updatedAt": "2026-12-30T01:27:32.498Z",
-        "url": "/materials/01-LAM-QUEN-PHOTOSHOP/Cam-nang-Phim-tat-Photoshop-Co-ban.html"
-      }
-    ]
-  },
-  {
-    "id": "02-VUNG-CHON-VA-CAT-GHEP",
-    "order": 2,
-    "name": "02-VUNG-CHON-VA-CAT-GHEP",
-    "title": "Vùng chọn, Tách nền & Cắt ghép cơ bản",
-    "description": "Vùng chọn Marquee, Lasso, Magic Wand, Select Subject và cắt cúp bố cục 1/3.",
-    "grades": [
-      6,
-      7
-    ],
-    "icon": "Scissors",
-    "color": "#0B74B8",
-    "files": [
-      {
-        "id": "02-VUNG-CHON-VA-CAT-GHEP/Huong-dan-Vung-chon-va-Cat-cup-1-3.html",
-        "folderId": "02-VUNG-CHON-VA-CAT-GHEP",
-        "fileName": "Huong-dan-Vung-chon-va-Cat-cup-1-3.html",
-        "ext": "html",
-        "sizeBytes": 556,
-        "updatedAt": "2026-12-30T01:27:32.499Z",
-        "url": "/materials/02-VUNG-CHON-VA-CAT-GHEP/Huong-dan-Vung-chon-va-Cat-cup-1-3.html"
-      }
-    ]
-  },
-  {
-    "id": "03-LAYER-VA-MAT-NA",
-    "order": 3,
-    "name": "03-LAYER-VA-MAT-NA",
-    "title": "Quản lý Layer, Blending Mode & Layer Mask",
-    "description": "Thứ tự lớp (Z-index), Opacity, chế độ hòa trộn Multiply/Screen/Overlay và mặt nạ không phá hủy ảnh.",
-    "grades": [
-      7,
-      8
-    ],
-    "icon": "Layers",
-    "color": "#7C3AED",
-    "files": [
-      {
-        "id": "03-LAYER-VA-MAT-NA/Ly-thuyet-Layer-Mask-va-Blending-Mode.html",
-        "folderId": "03-LAYER-VA-MAT-NA",
-        "fileName": "Ly-thuyet-Layer-Mask-va-Blending-Mode.html",
-        "ext": "html",
-        "sizeBytes": 602,
-        "updatedAt": "2026-12-30T01:27:32.499Z",
-        "url": "/materials/03-LAYER-VA-MAT-NA/Ly-thuyet-Layer-Mask-va-Blending-Mode.html"
-      }
-    ]
-  },
-  {
-    "id": "04-CHINH-MAU-VA-ANH-SANG",
-    "order": 4,
-    "name": "04-CHINH-MAU-VA-ANH-SANG",
-    "title": "Chỉnh ánh sáng, Màu sắc & Bộ lọc Filter",
-    "description": "Brightness/Contrast, Saturation, Blur hậu cảnh, ảnh Đen trắng & màu Cổ điển (Sepia).",
-    "grades": [
-      7,
-      8
-    ],
-    "icon": "Sliders",
-    "color": "#107C41",
-    "files": [
-      {
-        "id": "04-CHINH-MAU-VA-ANH-SANG/Bang-Adjustments-va-Bo-loc-Blur.html",
-        "folderId": "04-CHINH-MAU-VA-ANH-SANG",
-        "fileName": "Bang-Adjustments-va-Bo-loc-Blur.html",
-        "ext": "html",
-        "sizeBytes": 589,
-        "updatedAt": "2026-12-30T01:27:32.499Z",
-        "url": "/materials/04-CHINH-MAU-VA-ANH-SANG/Bang-Adjustments-va-Bo-loc-Blur.html"
-      }
-    ]
-  },
-  {
-    "id": "05-PHUC-CHE-VA-RETOUCH",
-    "order": 5,
-    "name": "05-PHUC-CHE-VA-RETOUCH",
-    "title": "Cọ vẽ Brush, Xóa chi tiết & Phục chế ảnh",
-    "description": "Công cụ Brush, Spot Healing, Clone Stamp phục hồi ảnh cũ và trang trí nét vẽ nghệ thuật.",
-    "grades": [
-      8,
-      9
-    ],
-    "icon": "Paintbrush",
-    "color": "#0FBD8C",
-    "files": [
-      {
-        "id": "05-PHUC-CHE-VA-RETOUCH/Ky-thuat-Phuc-che-Anh-Ky-yeu.html",
-        "folderId": "05-PHUC-CHE-VA-RETOUCH",
-        "fileName": "Ky-thuat-Phuc-che-Anh-Ky-yeu.html",
-        "ext": "html",
-        "sizeBytes": 558,
-        "updatedAt": "2026-12-30T01:27:32.500Z",
-        "url": "/materials/05-PHUC-CHE-VA-RETOUCH/Ky-thuat-Phuc-che-Anh-Ky-yeu.html"
-      }
-    ]
-  },
-  {
-    "id": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI",
-    "order": 6,
-    "name": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI",
-    "title": "Chữ nghệ thuật (Typography) & Hình khối",
-    "description": "Type Tool (T), phối hợp phông/cỡ chữ, tương phản nền và Shape (Chữ nhật bo góc, Elip, Ngôi sao).",
-    "grades": [
-      7,
-      8,
-      9
-    ],
-    "icon": "Type",
-    "color": "#C43E1C",
-    "files": [
-      {
-        "id": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI/Nguyen-tac-Typography-va-Banner-1200x450.html",
-        "folderId": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI",
-        "fileName": "Nguyen-tac-Typography-va-Banner-1200x450.html",
-        "ext": "html",
-        "sizeBytes": 583,
-        "updatedAt": "2026-12-30T01:27:32.500Z",
-        "url": "/materials/06-CHU-TYPOGRAPHY-VA-HINH-KHOI/Nguyen-tac-Typography-va-Banner-1200x450.html"
-      }
-    ]
-  },
-  {
-    "id": "07-DU-AN-THIET-KE-THUC-TE",
-    "order": 7,
-    "name": "07-DU-AN-THIET-KE-THUC-TE",
-    "title": "Dự án Poster, Banner & Tập san Trường học",
-    "description": "Dự án tổng hợp thiết kế thiệp 20/11, Banner CLB STEM, Poster An toàn Internet & Bìa Tập san.",
-    "grades": [
-      8,
-      9
-    ],
-    "icon": "Trophy",
-    "color": "#FFAB19",
-    "files": [
-      {
-        "id": "07-DU-AN-THIET-KE-THUC-TE/Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html",
-        "folderId": "07-DU-AN-THIET-KE-THUC-TE",
-        "fileName": "Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html",
-        "ext": "html",
-        "sizeBytes": 585,
-        "updatedAt": "2026-12-30T01:27:32.501Z",
-        "url": "/materials/07-DU-AN-THIET-KE-THUC-TE/Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html"
-      }
-    ]
-  },
-  {
-    "id": "08-TAI-LIEU-PDF-VA-ANH-MAU",
-    "order": 8,
-    "name": "08-TAI-LIEU-PDF-VA-ANH-MAU",
-    "title": "Kho Tài liệu PDF & File dự án mẫu (.json/.svg/.png)",
-    "description": "Tài liệu hướng dẫn tra cứu nhanh và kho dự án thực hành mẫu tự động quét từ thư mục materials/.",
-    "grades": [
-      6,
-      7,
-      8,
-      9
-    ],
-    "icon": "FolderOpen",
-    "color": "#475569",
-    "files": [
-      {
-        "id": "08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Poster-An-Toan-Internet.json",
-        "folderId": "08-TAI-LIEU-PDF-VA-ANH-MAU",
-        "fileName": "Mau-Poster-An-Toan-Internet.json",
-        "ext": "json",
-        "sizeBytes": 3002,
-        "updatedAt": "2026-12-30T01:27:32.501Z",
-        "url": "/materials/08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Poster-An-Toan-Internet.json"
-      },
-      {
-        "id": "08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Thiep-20-11-PhotoEdu.json",
-        "folderId": "08-TAI-LIEU-PDF-VA-ANH-MAU",
-        "fileName": "Mau-Thiep-20-11-PhotoEdu.json",
-        "ext": "json",
-        "sizeBytes": 2360,
-        "updatedAt": "2026-12-30T01:27:32.501Z",
-        "url": "/materials/08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Thiep-20-11-PhotoEdu.json"
-      }
-    ]
-  }
-]
+{
+  "folders": [
+    {
+      "id": "01-LAM-QUEN-PHOTOSHOP",
+      "order": 1,
+      "name": "01-LAM-QUEN-PHOTOSHOP",
+      "title": "Làm quen Photoshop, Canvas & Phím tắt",
+      "description": "Không gian làm việc Photoshop, thanh Toolbars, Crop/Resize, Zoom/Hand và bộ phím tắt V, M, C, B, T.",
+      "grades": [
+        6
+      ],
+      "icon": "Compass",
+      "color": "#185ABD",
+      "files": [
+        {
+          "id": "01-LAM-QUEN-PHOTOSHOP/Cam-nang-Phim-tat-Photoshop-Co-ban.html",
+          "folderId": "01-LAM-QUEN-PHOTOSHOP",
+          "name": "Cam-nang-Phim-tat-Photoshop-Co-ban.html",
+          "fileName": "Cam-nang-Phim-tat-Photoshop-Co-ban.html",
+          "ext": "html",
+          "size": 581,
+          "sizeBytes": 581,
+          "updatedAt": "2026-12-30T01:27:32.498Z",
+          "url": "./materials/01-LAM-QUEN-PHOTOSHOP/Cam-nang-Phim-tat-Photoshop-Co-ban.html"
+        }
+      ]
+    },
+    {
+      "id": "02-VUNG-CHON-VA-CAT-GHEP",
+      "order": 2,
+      "name": "02-VUNG-CHON-VA-CAT-GHEP",
+      "title": "Vùng chọn, Tách nền & Cắt ghép cơ bản",
+      "description": "Vùng chọn Marquee, Lasso, Magic Wand, Select Subject và cắt cúp bố cục 1/3.",
+      "grades": [
+        6,
+        7
+      ],
+      "icon": "Scissors",
+      "color": "#0B74B8",
+      "files": [
+        {
+          "id": "02-VUNG-CHON-VA-CAT-GHEP/Huong-dan-Vung-chon-va-Cat-cup-1-3.html",
+          "folderId": "02-VUNG-CHON-VA-CAT-GHEP",
+          "name": "Huong-dan-Vung-chon-va-Cat-cup-1-3.html",
+          "fileName": "Huong-dan-Vung-chon-va-Cat-cup-1-3.html",
+          "ext": "html",
+          "size": 556,
+          "sizeBytes": 556,
+          "updatedAt": "2026-12-30T01:27:32.499Z",
+          "url": "./materials/02-VUNG-CHON-VA-CAT-GHEP/Huong-dan-Vung-chon-va-Cat-cup-1-3.html"
+        }
+      ]
+    },
+    {
+      "id": "03-LAYER-VA-MAT-NA",
+      "order": 3,
+      "name": "03-LAYER-VA-MAT-NA",
+      "title": "Quản lý Layer, Blending Mode & Layer Mask",
+      "description": "Thứ tự lớp (Z-index), Opacity, chế độ hòa trộn Multiply/Screen/Overlay và mặt nạ không phá hủy ảnh.",
+      "grades": [
+        7,
+        8
+      ],
+      "icon": "Layers",
+      "color": "#7C3AED",
+      "files": [
+        {
+          "id": "03-LAYER-VA-MAT-NA/Ly-thuyet-Layer-Mask-va-Blending-Mode.html",
+          "folderId": "03-LAYER-VA-MAT-NA",
+          "name": "Ly-thuyet-Layer-Mask-va-Blending-Mode.html",
+          "fileName": "Ly-thuyet-Layer-Mask-va-Blending-Mode.html",
+          "ext": "html",
+          "size": 602,
+          "sizeBytes": 602,
+          "updatedAt": "2026-12-30T01:27:32.499Z",
+          "url": "./materials/03-LAYER-VA-MAT-NA/Ly-thuyet-Layer-Mask-va-Blending-Mode.html"
+        }
+      ]
+    },
+    {
+      "id": "04-CHINH-MAU-VA-ANH-SANG",
+      "order": 4,
+      "name": "04-CHINH-MAU-VA-ANH-SANG",
+      "title": "Chỉnh ánh sáng, Màu sắc & Bộ lọc Filter",
+      "description": "Brightness/Contrast, Saturation, Blur hậu cảnh, ảnh Đen trắng & màu Cổ điển (Sepia).",
+      "grades": [
+        7,
+        8
+      ],
+      "icon": "Sliders",
+      "color": "#107C41",
+      "files": [
+        {
+          "id": "04-CHINH-MAU-VA-ANH-SANG/Bang-Adjustments-va-Bo-loc-Blur.html",
+          "folderId": "04-CHINH-MAU-VA-ANH-SANG",
+          "name": "Bang-Adjustments-va-Bo-loc-Blur.html",
+          "fileName": "Bang-Adjustments-va-Bo-loc-Blur.html",
+          "ext": "html",
+          "size": 589,
+          "sizeBytes": 589,
+          "updatedAt": "2026-12-30T01:27:32.499Z",
+          "url": "./materials/04-CHINH-MAU-VA-ANH-SANG/Bang-Adjustments-va-Bo-loc-Blur.html"
+        }
+      ]
+    },
+    {
+      "id": "05-PHUC-CHE-VA-RETOUCH",
+      "order": 5,
+      "name": "05-PHUC-CHE-VA-RETOUCH",
+      "title": "Cọ vẽ Brush, Xóa chi tiết & Phục chế ảnh",
+      "description": "Công cụ Brush, Spot Healing, Clone Stamp phục hồi ảnh cũ và trang trí nét vẽ nghệ thuật.",
+      "grades": [
+        8,
+        9
+      ],
+      "icon": "Paintbrush",
+      "color": "#0FBD8C",
+      "files": [
+        {
+          "id": "05-PHUC-CHE-VA-RETOUCH/Ky-thuat-Phuc-che-Anh-Ky-yeu.html",
+          "folderId": "05-PHUC-CHE-VA-RETOUCH",
+          "name": "Ky-thuat-Phuc-che-Anh-Ky-yeu.html",
+          "fileName": "Ky-thuat-Phuc-che-Anh-Ky-yeu.html",
+          "ext": "html",
+          "size": 558,
+          "sizeBytes": 558,
+          "updatedAt": "2026-12-30T01:27:32.500Z",
+          "url": "./materials/05-PHUC-CHE-VA-RETOUCH/Ky-thuat-Phuc-che-Anh-Ky-yeu.html"
+        }
+      ]
+    },
+    {
+      "id": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI",
+      "order": 6,
+      "name": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI",
+      "title": "Chữ nghệ thuật (Typography) & Hình khối",
+      "description": "Type Tool (T), phối hợp phông/cỡ chữ, tương phản nền và Shape (Chữ nhật bo góc, Elip, Ngôi sao).",
+      "grades": [
+        7,
+        8,
+        9
+      ],
+      "icon": "Type",
+      "color": "#C43E1C",
+      "files": [
+        {
+          "id": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI/Nguyen-tac-Typography-va-Banner-1200x450.html",
+          "folderId": "06-CHU-TYPOGRAPHY-VA-HINH-KHOI",
+          "name": "Nguyen-tac-Typography-va-Banner-1200x450.html",
+          "fileName": "Nguyen-tac-Typography-va-Banner-1200x450.html",
+          "ext": "html",
+          "size": 583,
+          "sizeBytes": 583,
+          "updatedAt": "2026-12-30T01:27:32.500Z",
+          "url": "./materials/06-CHU-TYPOGRAPHY-VA-HINH-KHOI/Nguyen-tac-Typography-va-Banner-1200x450.html"
+        }
+      ]
+    },
+    {
+      "id": "07-DU-AN-THIET-KE-THUC-TE",
+      "order": 7,
+      "name": "07-DU-AN-THIET-KE-THUC-TE",
+      "title": "Dự án Poster, Banner & Tập san Trường học",
+      "description": "Dự án tổng hợp thiết kế thiệp 20/11, Banner CLB STEM, Poster An toàn Internet & Bìa Tập san.",
+      "grades": [
+        8,
+        9
+      ],
+      "icon": "Trophy",
+      "color": "#FFAB19",
+      "files": [
+        {
+          "id": "07-DU-AN-THIET-KE-THUC-TE/Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html",
+          "folderId": "07-DU-AN-THIET-KE-THUC-TE",
+          "name": "Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html",
+          "fileName": "Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html",
+          "ext": "html",
+          "size": 585,
+          "sizeBytes": 585,
+          "updatedAt": "2026-12-30T01:27:32.501Z",
+          "url": "./materials/07-DU-AN-THIET-KE-THUC-TE/Quy-trinh-Thiet-ke-Poster-Chuan-ACP.html"
+        }
+      ]
+    },
+    {
+      "id": "08-TAI-LIEU-PDF-VA-ANH-MAU",
+      "order": 8,
+      "name": "08-TAI-LIEU-PDF-VA-ANH-MAU",
+      "title": "Kho Tài liệu PDF & File dự án mẫu (.json/.svg/.png)",
+      "description": "Tài liệu hướng dẫn tra cứu nhanh và kho dự án thực hành mẫu tự động quét từ thư mục materials/.",
+      "grades": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "icon": "FolderOpen",
+      "color": "#475569",
+      "files": [
+        {
+          "id": "08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Poster-An-Toan-Internet.json",
+          "folderId": "08-TAI-LIEU-PDF-VA-ANH-MAU",
+          "name": "Mau-Poster-An-Toan-Internet.json",
+          "fileName": "Mau-Poster-An-Toan-Internet.json",
+          "ext": "json",
+          "size": 3002,
+          "sizeBytes": 3002,
+          "updatedAt": "2026-12-30T01:27:32.501Z",
+          "url": "./materials/08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Poster-An-Toan-Internet.json"
+        },
+        {
+          "id": "08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Thiep-20-11-PhotoEdu.json",
+          "folderId": "08-TAI-LIEU-PDF-VA-ANH-MAU",
+          "name": "Mau-Thiep-20-11-PhotoEdu.json",
+          "fileName": "Mau-Thiep-20-11-PhotoEdu.json",
+          "ext": "json",
+          "size": 2360,
+          "sizeBytes": 2360,
+          "updatedAt": "2026-12-30T01:27:32.501Z",
+          "url": "./materials/08-TAI-LIEU-PDF-VA-ANH-MAU/Mau-Thiep-20-11-PhotoEdu.json"
+        }
+      ]
+    }
+  ]
+}

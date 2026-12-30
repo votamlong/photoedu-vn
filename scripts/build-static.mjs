@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import JSZip from 'jszip';
 import { DRIVE_FOLDERS } from '../shared/constants.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CLIENT_DIR = path.join(ROOT, 'client');
 const MATERIALS_DIR = path.join(ROOT, 'materials');
-const ALLOWED_EXT = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.svg', '.html', '.json']);
+const ALLOWED_EXT = new Set(['.pdf', '.psd', '.png', '.jpg', '.jpeg', '.svg', '.html', '.json']);
 
 function run(cmd, cwd = ROOT, extraEnv = {}) {
   console.log(`> ${cmd}`);
@@ -38,11 +39,13 @@ const manifest = DRIVE_FOLDERS.map((folder) => {
       files.push({
         id: `${folder.id}/${entry.name}`,
         folderId: folder.id,
+        name: entry.name,
         fileName: entry.name,
         ext: ext.replace('.', ''),
+        size: stat.size,
         sizeBytes: stat.size,
         updatedAt: stat.mtime.toISOString(),
-        url: `/materials/${encodeURIComponent(folder.id)}/${encodeURIComponent(entry.name)}`,
+        url: `./materials/${encodeURIComponent(folder.id)}/${encodeURIComponent(entry.name)}`,
       });
     }
     files.sort((a, b) => a.fileName.localeCompare(b.fileName, 'vi'));
@@ -53,9 +56,21 @@ const manifest = DRIVE_FOLDERS.map((folder) => {
 fs.mkdirSync(path.join(CLIENT_DIR, 'public'), { recursive: true });
 fs.writeFileSync(
   path.join(CLIENT_DIR, 'public', 'materials-manifest.json'),
-  JSON.stringify(manifest, null, 2),
+  JSON.stringify({ folders: manifest }, null, 2),
   'utf8'
 );
+
+// Bundle portable Windows Local Agent (launches Adobe Photoshop + Always-on-Top HUD without Node.js)
+const agentDir = path.join(ROOT, 'scripts', 'portable-agent');
+const hudSrc = path.join(ROOT, 'server', 'src', 'examHud.ps1');
+if (fs.existsSync(agentDir) && fs.existsSync(hudSrc)) {
+  const zip = new JSZip();
+  zip.file('Chay-PhotoEdu-Agent.bat', fs.readFileSync(path.join(agentDir, 'Chay-PhotoEdu-Agent.bat')));
+  zip.file('PhotoEdu-Agent.ps1', fs.readFileSync(path.join(agentDir, 'PhotoEdu-Agent.ps1')));
+  zip.file('examHud.ps1', fs.readFileSync(hudSrc));
+  const zipBuf = await zip.generateAsync({ type: 'nodebuffer' });
+  fs.writeFileSync(path.join(CLIENT_DIR, 'public', 'PhotoEdu-Local-Agent.zip'), zipBuf);
+}
 
 // Copy materials/ to client/public/materials/ for Cloudflare Workers & GitHub Pages
 const publicMatsDir = path.join(CLIENT_DIR, 'public', 'materials');

@@ -18,6 +18,15 @@ import {
   generatePhotoshopExerciseWithGemini,
   analyzePhotoshopSelectionWithGemini,
 } from '../../shared/geminiAi.js';
+import { exportPsdBuffer, parsePsdBuffer } from '../../shared/psdCodec.js';
+import {
+  detectInstalledPhotoshop,
+  launchDesktopPhotoshopForExercise,
+  launchHudOnlyForExercise,
+  pollExamFileStatus,
+  readAndParseExamFile,
+  recordLatestDesktopResult,
+} from './desktopAgent.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
@@ -251,10 +260,19 @@ app.get('/api/exercises/:id/starter-file', (req, res) => {
   if (!row) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
   const ex = formatExerciseRow(row);
   const type = req.query.type === 'solution' ? 'solution' : 'starter';
+  const format = String(req.query.format || 'psd').toLowerCase();
   const state = type === 'solution' ? ex.solutionState : ex.starterState;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="${ex.id}-${type}.pedu.json"`);
-  res.send(JSON.stringify(state, null, 2));
+
+  if (format === 'json') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${ex.id}-${type}.pedu.json"`);
+    return res.send(JSON.stringify(state, null, 2));
+  }
+
+  const psdBuf = exportPsdBuffer(state);
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename="${ex.id}-${type}.psd"`);
+  return res.send(Buffer.from(psdBuf));
 });
 
 app.post('/api/exercises', requireAuth, requireTeacher, (req, res) => {
@@ -404,15 +422,24 @@ app.post('/api/grade/:exerciseId', optionalAuth, (req, res) => {
 
 app.post('/api/grade/:exerciseId/upload', optionalAuth, uploadMemory.single('file'), (req, res) => {
   const db = getDb();
-  const row = db.prepare('SELECT * FROM exercises WHERE id = ?').get(req.params.exerciseId);
+  const row = db.prepare('SELECT * FROM exercises WHERE id = ?').get(req.params.id || req.params.exerciseId);
   if (!row) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
   const ex = formatExerciseRow(row);
-  if (!req.file) return res.status(400).json({ error: 'Vui lòng chọn tệp dự án .pedu.json (hoặc .json).' });
+  if (!req.file) return res.status(400).json({ error: 'Vui lòng chọn tệp Adobe Photoshop (.psd) hoặc .pedu.json.' });
 
   try {
-    const parsedState = JSON.parse(req.file.buffer.toString('utf8'));
-    if (!Array.isArray(parsedState?.layers)) {
-      throw new Error('Tệp JSON không chứa danh sách layers hợp lệ của PhotoEdu Studio.');
+    const buf = req.file.buffer;
+    const isPsd =
+      req.file.originalname.toLowerCase().endsWith('.psd') ||
+      (buf.length >= 4 && buf.slice(0, 4).toString('ascii') === '8BPS');
+    let parsedState;
+    if (isPsd) {
+      parsedState = parsePsdBuffer(buf);
+    } else {
+      parsedState = JSON.parse(buf.toString('utf8'));
+      if (!Array.isArray(parsedState?.layers)) {
+        throw new Error('Tệp JSON không chứa danh sách layers hợp lệ của PhotoEdu Studio.');
+      }
     }
     const report = gradePhotoshop(parsedState, ex.rubric);
     let reward = { xpEarned: 0, profile: null };
@@ -427,7 +454,7 @@ app.post('/api/grade/:exerciseId/upload', optionalAuth, uploadMemory.single('fil
       user: reward.profile,
     });
   } catch (err) {
-    return res.status(400).json({ error: 'Không đọc được tệp dự án Photoshop (.pedu.json): ' + err.message });
+    return res.status(400).json({ error: 'Không đọc được tệp bài làm (.psd / .pedu.json): ' + err.message });
   }
 });
 
@@ -725,6 +752,87 @@ app.post('/api/teacher/ai/analyze-students', requireAuth, requireTeacher, async 
     return res.json({ ...result, analytics });
   } catch (err) {
     return res.status(400).json({ error: err.message || 'Lỗi khi gọi Gemini AI phân tích học sinh.' });
+  }
+});
+
+// DESKTOP PHOTOSHOP EXAM AGENT (ICDL / ACP REAL APP LAUNCHER & COLLECTOR)
+app.get('/api/desktop-agent/status', (_req, res) => {
+  res.json({ available: true, ...detectInstalledPhotoshop() });
+});
+
+app.post('/api/desktop-agent/launch/:exerciseId', optionalAuth, async (req, res) => {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM exercises WHERE id = ?').get(req.params.exerciseId);
+  if (!row) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+  const ex = formatExerciseRow(row);
+  const userKey = req.user?.username || 'guest';
+  const reset = Boolean(req.body?.reset);
+  const launchHud = req.body?.launchHud !== false;
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  const apiBase = `http://127.0.0.1:${req.socket.localPort || PORT}`;
+
+  try {
+    const info = await launchDesktopPhotoshopForExercise(ex, userKey, { reset, launchHud, token, apiBase });
+    return res.json({ ok: true, ...info });
+  } catch (err) {
+    return res.status(500).json({ error: 'Không mở được Adobe Photoshop trên máy tính: ' + err.message });
+  }
+});
+
+app.post('/api/desktop-agent/hud/:exerciseId', optionalAuth, (req, res) => {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM exercises WHERE id = ?').get(req.params.exerciseId);
+  if (!row) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+  const ex = formatExerciseRow(row);
+  const userKey = req.user?.username || 'guest';
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  const apiBase = `http://127.0.0.1:${req.socket.localPort || PORT}`;
+
+  try {
+    const info = launchHudOnlyForExercise(ex, userKey, { token, apiBase });
+    return res.json(info);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/desktop-agent/poll/:exerciseId', optionalAuth, (req, res) => {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM exercises WHERE id = ?').get(req.params.exerciseId);
+  if (!row) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+  const ex = formatExerciseRow(row);
+  const userKey = req.user?.username || 'guest';
+  res.json(pollExamFileStatus(ex, userKey));
+});
+
+app.post('/api/desktop-agent/collect/:exerciseId', optionalAuth, async (req, res) => {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM exercises WHERE id = ?').get(req.params.exerciseId);
+  if (!row) return res.status(404).json({ error: 'Không tìm thấy bài tập.' });
+  const ex = formatExerciseRow(row);
+  const userKey = req.user?.username || 'guest';
+
+  try {
+    const { fileName, parsedState } = await readAndParseExamFile(ex, userKey);
+    const report = gradePhotoshop(parsedState, ex.rubric);
+    let reward = { xpEarned: 0, profile: null };
+    if (req.user && !req.body?.dryRun) {
+      reward = recordSubmissionAndReward(db, req.user, ex, parsedState, report, 'icdl-desktop', fileName);
+    }
+    const resultPayload = {
+      report,
+      parsedState,
+      fileName,
+      xpEarned: reward.xpEarned,
+      user: reward.profile,
+      dryRun: Boolean(req.body?.dryRun),
+    };
+    recordLatestDesktopResult(ex.id, userKey, resultPayload);
+    return res.json(resultPayload);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
   }
 });
 

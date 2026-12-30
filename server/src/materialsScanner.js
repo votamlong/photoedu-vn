@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DRIVE_FOLDERS } from '../../shared/constants.js';
 import { MATERIALS_DIR } from './db.js';
 
-export const ALLOWED_EXTENSIONS = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.svg', '.html', '.json']);
+export const ALLOWED_EXTENSIONS = new Set(['.pdf', '.psd', '.png', '.jpg', '.jpeg', '.svg', '.html', '.json']);
 
 export function scanMaterials() {
   return DRIVE_FOLDERS.map((folder) => {
@@ -20,8 +20,10 @@ export function scanMaterials() {
       files.push({
         id: `${folder.id}/${entry.name}`,
         folderId: folder.id,
+        name: entry.name,
         fileName: entry.name,
         ext: ext.replace('.', ''),
+        size: stat.size,
         sizeBytes: stat.size,
         updatedAt: stat.mtime.toISOString(),
         url: `/materials/${encodeURIComponent(folder.id)}/${encodeURIComponent(entry.name)}`,

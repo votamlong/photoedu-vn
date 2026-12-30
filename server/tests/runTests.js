@@ -9,6 +9,7 @@ process.env.PHOTOEDU_DB_PATH = tmpDbPath;
 
 const { EXERCISES } = await import('../../shared/exercisesData.js');
 const { gradePhotoshop } = await import('../../shared/autoGrader.js');
+const { exportPsdBuffer, parsePsdBuffer } = await import('../../shared/psdCodec.js');
 const { startServer } = await import('../src/index.js');
 
 const server = await startServer(0);
@@ -118,7 +119,28 @@ try {
   const csvBuf = Buffer.from(await csvRes.arrayBuffer());
   assert.equal(csvBuf.slice(0, 3).toString('hex'), 'efbbbf', 'CSV must start with UTF-8 BOM');
 
-  console.log('ALL EXPRESS BACKEND & AUTO-GRADER TESTS PASSED!');
+  console.log('3. Testing .psd Binary Codec (exportPsdBuffer -> parsePsdBuffer) & Desktop Agent detection...');
+  const sampleEx = EXERCISES[4]; // layer-mask exercise with blend modes & multiple layers
+  const psdBytes = exportPsdBuffer(sampleEx.solutionState);
+  assert.equal(Buffer.from(psdBytes.subarray(0, 4)).toString('ascii'), '8BPS', 'Valid 8BPS PSD signature');
+  const parsedPsd = parsePsdBuffer(psdBytes);
+  assert.equal(parsedPsd.width, sampleEx.solutionState.width);
+  assert.equal(parsedPsd.height, sampleEx.solutionState.height);
+  assert.equal(parsedPsd.layers.length, sampleEx.solutionState.layers.length);
+
+  // Also test /api/exercises/:id/starter-file?format=psd and /api/desktop-agent/status
+  const psdDlRes = await fetch(`${baseUrl}/api/exercises/${EXERCISES[0].id}/starter-file?format=psd`);
+  assert.equal(psdDlRes.status, 200);
+  const psdDlBuf = new Uint8Array(await psdDlRes.arrayBuffer());
+  assert.equal(Buffer.from(psdDlBuf.subarray(0, 4)).toString('ascii'), '8BPS');
+
+  const agentStatus = await jsonReq('/api/desktop-agent/status');
+  assert.equal(agentStatus.status, 200);
+  assert.equal(agentStatus.data.available, true);
+  assert.equal(agentStatus.data.isWindows, process.platform === 'win32');
+  console.log(`   Desktop Photoshop detected: ${agentStatus.data.names?.photoshop}`);
+
+  console.log('ALL EXPRESS BACKEND, PSD CODEC & AUTO-GRADER TESTS PASSED!');
 } finally {
   server.close();
   try {

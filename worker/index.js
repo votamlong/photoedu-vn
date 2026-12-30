@@ -7,6 +7,7 @@ import {
   generatePhotoshopExerciseWithGemini,
   analyzePhotoshopSelectionWithGemini,
 } from '../shared/geminiAi.js';
+import { exportPsdBuffer, parsePsdBuffer } from '../shared/psdCodec.js';
 import { handleGithubDbApi } from './githubRouter.js';
 
 const encoder = new TextEncoder();
@@ -594,20 +595,33 @@ async function handleApi(request, env, ctx, fetchImpl = fetch) {
     if (!row) return jsonResponse({ error: 'Không tìm thấy bài tập.' }, 404, request);
     const ex = formatExerciseRow(row);
     const isSol = url.searchParams.get('type') === 'solution';
+    const format = String(url.searchParams.get('format') || 'psd').toLowerCase();
     const state = isSol ? ex.solutionState : ex.starterState;
     const prefix = isSol ? 'LoiGiai' : 'BaiTap';
-    const payload = {
-      format: 'photoedu-project',
-      version: 1,
-      exerciseId: ex.id,
-      title: ex.title,
-      exportedAt: new Date().toISOString(),
-      ...state,
-    };
-    return new Response(JSON.stringify(payload, null, 2), {
+
+    if (format === 'json') {
+      const payload = {
+        format: 'photoedu-project',
+        version: 1,
+        exerciseId: ex.id,
+        title: ex.title,
+        exportedAt: new Date().toISOString(),
+        ...state,
+      };
+      return new Response(JSON.stringify(payload, null, 2), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${prefix}-${ex.id}.pedu.json"`,
+          ...corsHeaders(request),
+        },
+      });
+    }
+
+    const psdBytes = exportPsdBuffer(state);
+    return new Response(psdBytes, {
       headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${prefix}-${ex.id}.pedu.json"`,
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': `attachment; filename="${prefix}-${ex.id}.psd"`,
         ...corsHeaders(request),
       },
     });
@@ -715,10 +729,10 @@ async function handleApi(request, env, ctx, fetchImpl = fetch) {
     const row = await db.prepare('SELECT * FROM exercises WHERE id = ?').bind(id).first();
     if (!row) return jsonResponse({ error: 'Không tìm thấy bài tập.' }, 404, request);
     const ex = formatExerciseRow(row);
-    const { state, dryRun = false, mode = 'studio' } = await request.json();
+    const { state, dryRun = false, mode = 'studio', fileName = '' } = await request.json();
     if (!state) return jsonResponse({ error: 'Thiếu dữ liệu dự án Photoshop.' }, 400, request);
     const report = gradePhotoshop(state, ex.rubric);
-    const reward = !dryRun && authUser ? await recordD1Submission(authUser, ex, state, report, mode) : { xpEarned: 0, profile: null };
+    const reward = !dryRun && authUser ? await recordD1Submission(authUser, ex, state, report, mode, String(fileName || '')) : { xpEarned: 0, profile: null };
     return jsonResponse({ report, xpEarned: reward.xpEarned, user: reward.profile }, 200, request);
   }
 
@@ -730,10 +744,21 @@ async function handleApi(request, env, ctx, fetchImpl = fetch) {
     const ex = formatExerciseRow(row);
     const formData = await request.formData();
     const file = formData.get('file');
-    if (!file || typeof file === 'string') return jsonResponse({ error: 'Vui lòng chọn tệp dự án .pedu.json.' }, 400, request);
+    if (!file || typeof file === 'string') return jsonResponse({ error: 'Vui lòng chọn tệp Adobe Photoshop (.psd) hoặc .pedu.json.' }, 400, request);
     try {
-      const parsedState = JSON.parse(await file.text());
-      if (!Array.isArray(parsedState?.layers)) throw new Error('Tệp JSON không chứa danh sách layers hợp lệ.');
+      const ab = await file.arrayBuffer();
+      const u8 = new Uint8Array(ab);
+      const isPsd =
+        file.name.toLowerCase().endsWith('.psd') ||
+        (u8.length >= 4 && u8[0] === 0x38 && u8[1] === 0x42 && u8[2] === 0x50 && u8[3] === 0x53);
+
+      let parsedState;
+      if (isPsd) {
+        parsedState = parsePsdBuffer(u8);
+      } else {
+        parsedState = JSON.parse(new TextDecoder('utf-8').decode(u8));
+        if (!Array.isArray(parsedState?.layers)) throw new Error('Tệp JSON không chứa danh sách layers hợp lệ.');
+      }
       const report = gradePhotoshop(parsedState, ex.rubric);
       const reward =
         authUser && formData.get('dryRun') !== 'true'
