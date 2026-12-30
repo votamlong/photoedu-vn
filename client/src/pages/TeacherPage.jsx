@@ -86,6 +86,34 @@ export default function TeacherPage() {
     }
   }, [user, gradeFilter, classFilter]);
 
+  const customExercisesCount = useMemo(
+    () => exercises.filter((ex) => isTeacherAiExercise(ex)).length,
+    [exercises]
+  );
+
+  const visibleExercises = useMemo(() => {
+    const q = exerciseQuery.trim().toLowerCase();
+    return [...exercises]
+      .sort((a, b) => {
+        const aCustom = isTeacherAiExercise(a) ? 1 : 0;
+        const bCustom = isTeacherAiExercise(b) ? 1 : 0;
+        if (aCustom !== bCustom) return bCustom - aCustom;
+        if (aCustom && bCustom) {
+          return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        }
+        return (a.tiet || 99) - (b.tiet || 99) || a.grade - b.grade;
+      })
+      .filter((ex) => {
+        if (exerciseFilter === 'custom' && !isTeacherAiExercise(ex)) return false;
+        if (exerciseFilter === 'seed' && isTeacherAiExercise(ex)) return false;
+        if (!q) return true;
+        return (
+          String(ex.title || '').toLowerCase().includes(q) ||
+          String(ex.id || '').toLowerCase().includes(q)
+        );
+      });
+  }, [exercises, exerciseFilter, exerciseQuery]);
+
   if (user?.role !== 'teacher') {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center space-y-3">
@@ -207,34 +235,6 @@ export default function TeacherPage() {
       setTimeout(() => setCopiedExKey((prev) => (prev === key ? '' : prev)), 2200);
     }
   }
-
-  const customExercisesCount = useMemo(
-    () => exercises.filter((ex) => isTeacherAiExercise(ex)).length,
-    [exercises]
-  );
-
-  const visibleExercises = useMemo(() => {
-    const q = exerciseQuery.trim().toLowerCase();
-    return [...exercises]
-      .sort((a, b) => {
-        const aCustom = isTeacherAiExercise(a) ? 1 : 0;
-        const bCustom = isTeacherAiExercise(b) ? 1 : 0;
-        if (aCustom !== bCustom) return bCustom - aCustom;
-        if (aCustom && bCustom) {
-          return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
-        }
-        return (a.tiet || 99) - (b.tiet || 99) || a.grade - b.grade;
-      })
-      .filter((ex) => {
-        if (exerciseFilter === 'custom' && !isTeacherAiExercise(ex)) return false;
-        if (exerciseFilter === 'seed' && isTeacherAiExercise(ex)) return false;
-        if (!q) return true;
-        return (
-          String(ex.title || '').toLowerCase().includes(q) ||
-          String(ex.id || '').toLowerCase().includes(q)
-        );
-      });
-  }, [exercises, exerciseFilter, exerciseQuery]);
 
   async function handleCreateTeacher(e) {
     e.preventDefault();
