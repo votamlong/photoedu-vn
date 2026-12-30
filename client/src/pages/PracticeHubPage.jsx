@@ -10,12 +10,15 @@ export default function PracticeHubPage() {
   const [grade, setGrade] = useState(searchParams.get('grade') || '');
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [level, setLevel] = useState('');
+  const [ppctOnly, setPpctOnly] = useState(false);
 
   useEffect(() => {
     api.getExercises({ grade, category, level }).then((res) => {
-      setExercises(res.exercises || []);
+      let list = res.exercises || [];
+      if (ppctOnly) list = list.filter((e) => Boolean(e.tiet));
+      setExercises(list);
     });
-  }, [grade, category, level]);
+  }, [grade, category, level, ppctOnly]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 space-y-6">
@@ -49,6 +52,15 @@ export default function PracticeHubPage() {
                 <option key={l.id} value={l.id}>{l.label}</option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => setPpctOnly((v) => !v)}
+              className={`rounded-xl px-3 py-2 text-sm font-bold transition ${
+                ppctOnly ? 'bg-[#FFAB19] text-slate-900' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25'
+              }`}
+            >
+              {ppctOnly ? '✓ Đang lọc PPCT ICDL 9' : 'Chỉ Bài TH PPCT ICDL 9'}
+            </button>
           </div>
         </div>
       </div>
@@ -71,6 +83,9 @@ export default function PracticeHubPage() {
                     {catObj?.label}
                   </span>
                   <div className="flex items-center gap-1.5 text-[11px] font-bold">
+                    {ex.ppctLabel && (
+                      <span className="rounded-md bg-[#001E36] px-2 py-0.5 text-[#31A8FF]">{ex.ppctLabel}</span>
+                    )}
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">Lớp {ex.grade}</span>
                     <span
                       className="rounded-md px-2 py-0.5 text-white"

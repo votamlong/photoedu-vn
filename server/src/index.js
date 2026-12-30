@@ -11,6 +11,7 @@ import { signToken, optionalAuth, requireAuth, requireTeacher } from './auth.js'
 import { scanMaterials, ALLOWED_EXTENSIONS } from './materialsScanner.js';
 import { seedDatabase } from './seed.js';
 import { LESSONS } from '../../shared/lessonsData.js';
+import { EXERCISES } from '../../shared/exercisesData.js';
 import { DRIVE_FOLDERS, calculateLevelFromXp } from '../../shared/constants.js';
 import { gradePhotoshop } from '../../shared/autoGrader.js';
 import { computePhotoshopStudentAnalytics } from '../../shared/studentAnalytics.js';
@@ -61,8 +62,11 @@ const uploadMemory = multer({
 });
 
 function formatExerciseRow(row) {
+  const seedMeta = EXERCISES.find((e) => e.id === row.id);
   return {
     id: row.id,
+    tiet: seedMeta?.tiet ?? null,
+    ppctLabel: seedMeta?.ppctLabel ?? null,
     category: row.category,
     grade: row.grade,
     level: row.level,
@@ -203,8 +207,14 @@ app.get('/api/lessons', optionalAuth, (req, res) => {
       completedMap[r.lesson_id] = { quizScore: r.quiz_score, quizTotal: r.quiz_total, completedAt: r.completed_at };
     }
   }
+  let list = LESSONS;
+  const { grade, category, level, chapterId } = req.query;
+  if (grade) list = list.filter((l) => l.grade === Number(grade) || l.grades?.includes(Number(grade)));
+  if (category) list = list.filter((l) => l.category === category);
+  if (level) list = list.filter((l) => l.level === level);
+  if (chapterId) list = list.filter((l) => l.chapterId === chapterId);
   res.json({
-    lessons: LESSONS.map((l) => ({ ...l, completion: completedMap[l.id] || null })),
+    lessons: list.map((l) => ({ ...l, completion: completedMap[l.id] || null })),
     folders: DRIVE_FOLDERS,
   });
 });
@@ -223,14 +233,14 @@ app.post('/api/lessons/:id/complete', requireAuth, (req, res) => {
       Number(quizScore),
       Number(quizTotal)
     );
-    xpAwarded = lesson.xpReward;
+    xpAwarded = lesson.xpReward || 30;
   } else {
     db.prepare(
       'UPDATE lesson_progress SET quiz_score = MAX(quiz_score, ?), quiz_total = ?, completed_at = datetime("now") WHERE user_id = ? AND lesson_id = ?'
     ).run(Number(quizScore), Number(quizTotal), req.user.id, lesson.id);
   }
   awardBadgesAndXp(db, req.user.id, xpAwarded, { lessonCompleted: true });
-  res.json({ ok: true, xpAwarded, user: getUserProfile(db, req.user.id) });
+  res.json({ ok: true, xpEarned: xpAwarded, xpAwarded, user: getUserProfile(db, req.user.id) });
 });
 
 // EXERCISES
@@ -246,12 +256,13 @@ app.get('/api/exercises', optionalAuth, (req, res) => {
       bestScores[s.exercise_id] = { bestScore: s.best_score, passed: Boolean(s.passed) };
     }
   }
-  res.json({
-    exercises: rows.map((r) => ({
-      ...formatExerciseRow(r),
-      userStatus: bestScores[r.id] || null,
-    })),
-  });
+  let formatted = rows.map((r) => ({ ...formatExerciseRow(r), userStatus: bestScores[r.id] || null }));
+  const { grade, category, level } = req.query;
+  if (grade) formatted = formatted.filter((e) => String(e.grade) === String(grade));
+  if (category) formatted = formatted.filter((e) => e.category === category);
+  if (level) formatted = formatted.filter((e) => e.level === level);
+  formatted.sort((a, b) => (a.tiet || 99) - (b.tiet || 99) || a.grade - b.grade);
+  res.json({ exercises: formatted });
 });
 
 app.get('/api/exercises/:id/starter-file', (req, res) => {

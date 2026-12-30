@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { GRADES, LEVELS, PS_CATEGORIES } from '@shared/constants.js';
+import { GRADES, LEVELS, PS_CATEGORIES, ICDL_CHAPTERS } from '@shared/constants.js';
 
 export default function TheoryPage() {
   const [searchParams] = useSearchParams();
@@ -19,6 +19,7 @@ export default function TheoryPage() {
   const [lessons, setLessons] = useState([]);
   const [selectedId, setSelectedId] = useState('');
   const [grade, setGrade] = useState(searchParams.get('grade') || '');
+  const [chapterId, setChapterId] = useState(searchParams.get('chapter') || '');
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [level, setLevel] = useState('');
 
@@ -27,7 +28,7 @@ export default function TheoryPage() {
   const [completeMsg, setCompleteMsg] = useState('');
 
   useEffect(() => {
-    api.getLessons({ grade, category, level }).then((res) => {
+    api.getLessons({ grade, category, level, chapterId }).then((res) => {
       setLessons(res.lessons || []);
       if (res.lessons?.length && !res.lessons.some((l) => l.id === selectedId)) {
         setSelectedId(res.lessons[0].id);
@@ -36,7 +37,7 @@ export default function TheoryPage() {
         setCompleteMsg('');
       }
     });
-  }, [grade, category, level]);
+  }, [grade, category, level, chapterId]);
 
   const activeLesson = lessons.find((l) => l.id === selectedId) || lessons[0] || null;
   const completedIds = new Set((user?.completedLessons || []).map((l) => l.lesson_id));
@@ -68,14 +69,20 @@ export default function TheoryPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div>
           <h1 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <BookOpen className="h-6 w-6 text-[#185ABD]" /> Học Lý thuyết Photoshop A–Z (Lớp 6–9)
+            <BookOpen className="h-6 w-6 text-[#185ABD]" /> Học Lý thuyết Photoshop A–Z (Đủ 35 Tiết PPCT ICDL)
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Đủ 12 chuyên đề: Mục tiêu, bảng Phím tắt, Công cụ Ribbon, Hướng dẫn từng bước &amp; Trắc nghiệm nhanh
+            Theo Phân phối chương trình ICDL Digital Student Lớp 9 (Image Editing): 5 Phần • 35 Tiết • Hướng dẫn Photoshop CS6 từng bước &amp; Trắc nghiệm
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm max-w-[240px]">
+            <option value="">Tất cả 5 Phần PPCT (35 Tiết)</option>
+            {ICDL_CHAPTERS.map((ch) => (
+              <option key={ch.id} value={ch.id}>{ch.title}</option>
+            ))}
+          </select>
           <select value={grade} onChange={(e) => setGrade(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm">
             <option value="">Tất cả khối</option>
             {GRADES.map((g) => (
@@ -99,7 +106,7 @@ export default function TheoryPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Sidebar Lesson List */}
-        <div className="lg:col-span-4 space-y-2.5">
+        <div className="lg:col-span-4 space-y-2.5 max-h-[820px] overflow-y-auto pr-1">
           {lessons.map((l, idx) => {
             const isSel = activeLesson?.id === l.id;
             const isDone = completedIds.has(l.id);
@@ -113,7 +120,7 @@ export default function TheoryPage() {
                   setQuizSubmitted(false);
                   setCompleteMsg('');
                 }}
-                className={`w-full text-left rounded-2xl border p-4 transition ${
+                className={`w-full text-left rounded-2xl border p-3.5 transition ${
                   isSel ? 'border-[#185ABD] bg-blue-50/70 shadow-sm' : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
@@ -122,7 +129,7 @@ export default function TheoryPage() {
                     className="rounded-lg px-2 py-0.5 text-[11px] font-bold text-white"
                     style={{ backgroundColor: catObj?.color || '#185ABD' }}
                   >
-                    Lớp {l.grade} • {catObj?.label}
+                    {l.tiet ? `Tiết ${l.tiet}` : `Bài ${idx + 1}`} • {catObj?.label}
                   </span>
                   {isDone && (
                     <span className="flex items-center gap-1 text-[11px] font-bold text-[#16A34A]">
@@ -130,9 +137,7 @@ export default function TheoryPage() {
                     </span>
                   )}
                 </div>
-                <div className="font-display font-bold text-sm text-slate-900">
-                  {idx + 1}. {l.title}
-                </div>
+                <div className="font-display font-bold text-sm text-slate-900">{l.title}</div>
                 <div className="text-xs text-slate-500 mt-1 line-clamp-2">{l.summary}</div>
               </button>
             );

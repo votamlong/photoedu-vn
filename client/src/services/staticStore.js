@@ -22,6 +22,15 @@ function loadStore() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.exercises)) {
+        const existingIds = new Set(parsed.exercises.map((e) => e.id));
+        let changed = false;
+        for (const seedEx of STATIC_EXERCISES) {
+          if (!existingIds.has(seedEx.id)) {
+            parsed.exercises.push(clone(seedEx));
+            changed = true;
+          }
+        }
+        if (changed) saveStore(parsed);
         return parsed;
       }
     }
@@ -204,8 +213,9 @@ export const staticStore = {
   async getLessons(params = {}) {
     let list = STATIC_LESSONS;
     if (params.category) list = list.filter((l) => l.category === params.category);
-    if (params.grade) list = list.filter((l) => String(l.grade) === String(params.grade));
+    if (params.grade) list = list.filter((l) => String(l.grade) === String(params.grade) || l.grades?.includes(Number(params.grade)));
     if (params.level) list = list.filter((l) => l.level === params.level);
+    if (params.chapterId) list = list.filter((l) => l.chapterId === params.chapterId);
     return { lessons: list };
   },
 

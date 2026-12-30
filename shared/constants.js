@@ -200,6 +200,14 @@ export function calculateLevelFromXp(xp = 0) {
   };
 }
 
+export const ICDL_CHAPTERS = [
+  { id: 'phan-1-khai-niem', order: 1, title: 'Phần 1: Các khái niệm đồ họa cơ bản (Tiết 1–7)', color: '#185ABD' },
+  { id: 'phan-2-co-ban-vung-chon', order: 2, title: 'Phần 2: Tính năng cơ bản & Chọn vùng ảnh (Tiết 8–16)', color: '#0B74B8' },
+  { id: 'phan-3-chinh-sua-lop-chu', order: 3, title: 'Phần 3: Chỉnh sửa ảnh, Layer & Văn bản (Tiết 17–25)', color: '#7C3AED' },
+  { id: 'phan-4-hieu-ung-ve-to', order: 4, title: 'Phần 4: Hiệu ứng, Bộ lọc & Công cụ Vẽ/Tô màu (Tiết 26–32)', color: '#107C41' },
+  { id: 'phan-5-in-an-cuoi-mon', order: 5, title: 'Phần 5: In ấn & Kiểm tra cuối môn (Tiết 33–35)', color: '#C43E1C' },
+];
+
 export const SCENE_PRESETS = {
   'school-campus': { id: 'school-campus', label: 'Sân trường THCS Chu Văn An', category: 'Cảnh quan' },
   'green-earth': { id: 'green-earth', label: 'Thiên nhiên Môi trường Xanh', category: 'Môi trường' },
@@ -209,4 +217,11 @@ export const SCENE_PRESETS = {
   'stem-lab': { id: 'stem-lab', label: 'Phòng thí nghiệm Robot STEM', category: 'Công nghệ' },
   'portrait-student': { id: 'portrait-student', label: 'Chân dung Học sinh Kỷ yếu', category: 'Chân dung' },
   'light-flare': { id: 'light-flare', label: 'Hào quang Ánh sáng Lens Flare', category: 'Hòa trộn' },
+  'coloring-page': { id: 'coloring-page', label: 'Tranh nét vẽ Tô màu (Tiết 12 ICDL)', category: 'ICDL QT9' },
+  'desk-study': { id: 'desk-study', label: 'Góc bàn học & Sách vở (Tiết 16 ICDL)', category: 'ICDL QT9' },
+  'earth-trim': { id: 'earth-trim', label: 'Trái Đất viền thừa cần Trim (Tiết 19 BT1)', category: 'ICDL QT9' },
+  'student-flip': { id: 'student-flip', label: 'Nhân vật Học sinh ghép đôi (Tiết 19 BT2)', category: 'ICDL QT9' },
+  'boy-backpack': { id: 'boy-backpack', label: 'Bạn nam đeo Balo & Chong chóng (Tiết 23)', category: 'ICDL QT9' },
+  'poster-a4': { id: 'poster-a4', label: 'Phông nền Poster A4 Trường học (Tiết 25)', category: 'ICDL QT9' },
+  'old-photo-scan': { id: 'old-photo-scan', label: 'Ảnh chụp scan cũ cần phục hồi (Tiết 7 & 28)', category: 'ICDL QT9' },
 };

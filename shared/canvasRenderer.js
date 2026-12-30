@@ -268,6 +268,150 @@ function drawPresetScene(ctx, presetId, w, h) {
       break;
     }
 
+    case 'coloring-page': {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 4;
+      // Coloring line-art house + sun + trees
+      ctx.strokeRect(w * 0.28, h * 0.44, w * 0.44, h * 0.36);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.23, h * 0.44);
+      ctx.lineTo(w * 0.5, h * 0.24);
+      ctx.lineTo(w * 0.77, h * 0.44);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.strokeRect(w * 0.45, h * 0.58, w * 0.1, h * 0.22);
+      ctx.beginPath();
+      ctx.arc(w * 0.8, h * 0.18, 42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w * 0.14, h * 0.54, 46, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeRect(w * 0.12, h * 0.62, w * 0.04, h * 0.18);
+      break;
+    }
+
+    case 'desk-study': {
+      const wall = ctx.createLinearGradient(0, 0, 0, h);
+      wall.addColorStop(0, '#FEF9C3');
+      wall.addColorStop(1, '#FDE68A');
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, w, h);
+      // Wooden study desk
+      ctx.fillStyle = '#B45309';
+      ctx.fillRect(0, h * 0.62, w, h * 0.38);
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(w * 0.06, h * 0.64, w * 0.88, h * 0.08);
+      // Study lamp & books silhouette
+      ctx.fillStyle = '#185ABD';
+      ctx.fillRect(w * 0.15, h * 0.54, w * 0.18, h * 0.1);
+      ctx.fillStyle = '#DC2626';
+      ctx.fillRect(w * 0.18, h * 0.48, w * 0.14, h * 0.06);
+      break;
+    }
+
+    case 'earth-trim': {
+      ctx.fillStyle = '#E0F2FE';
+      ctx.fillRect(0, 0, w, h);
+      const r = Math.min(w, h) * 0.32;
+      ctx.fillStyle = '#0284C7';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.42, h * 0.45, r * 0.36, r * 0.25, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(w * 0.6, h * 0.56, r * 0.28, r * 0.22, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
+    case 'student-flip': {
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#185ABD';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.72, h * 0.8, w * 0.13, h * 0.22, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#FDBA74';
+      ctx.beginPath();
+      ctx.arc(w * 0.72, h * 0.44, Math.min(w, h) * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(w * 0.72, h * 0.41, Math.min(w, h) * 0.115, Math.PI, 0);
+      ctx.fill();
+      break;
+    }
+
+    case 'boy-backpack': {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#DBEAFE');
+      bg.addColorStop(1, '#F8FAFC');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      // Backpack & shirt outlines
+      ctx.fillStyle = '#64748B';
+      ctx.roundRect(w * 0.34, h * 0.46, w * 0.32, h * 0.3, 24);
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.roundRect(w * 0.29, h * 0.49, w * 0.12, h * 0.24, 16);
+      ctx.fill();
+      ctx.fillStyle = '#FDBA74';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.32, Math.min(w, h) * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      // Pinwheel on top-right
+      ctx.fillStyle = '#FFAB19';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.82, h * 0.2);
+      ctx.lineTo(w * 0.88, h * 0.14);
+      ctx.lineTo(w * 0.88, h * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.82, h * 0.2);
+      ctx.lineTo(w * 0.76, h * 0.14);
+      ctx.lineTo(w * 0.76, h * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+
+    case 'poster-a4': {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0F172A');
+      bg.addColorStop(0.5, '#185ABD');
+      bg.addColorStop(1, '#31A8FF');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(w * 0.15, h * 0.18, 120, 0, Math.PI * 2);
+      ctx.arc(w * 0.85, h * 0.82, 160, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
+    case 'old-photo-scan': {
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#78716C');
+      bg.addColorStop(1, '#D6D3D1');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#44403C';
+      ctx.fillRect(w * 0.18, h * 0.35, w * 0.64, h * 0.45);
+      ctx.fillStyle = '#A8A29E';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.26, 52, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
     case 'light-flare':
     default: {
       // Dark base so Blend Mode "Screen" removes dark area and glows!

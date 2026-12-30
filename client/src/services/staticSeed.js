@@ -27,7 +27,7 @@ export const STATIC_USERS_SEED = [
     xp: 210,
     badges: [{ badge_id: 'first-step', earned_at: '2026-10-12T08:00:00Z' }],
     completedLessons: [
-      { lesson_id: 'ps-1-giao-dien-canvas', quiz_score: 2, quiz_total: 2, completed_at: '2026-10-12T08:00:00Z' },
+      { lesson_id: 'icdl-tiet-08', quiz_score: 1, quiz_total: 1, completed_at: '2026-10-12T08:00:00Z' },
     ],
     createdAt: '2026-10-02T00:00:00Z',
   },

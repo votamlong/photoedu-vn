@@ -29,7 +29,7 @@ export async function seedDatabase() {
     if (hs) {
       db.prepare('INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id, quiz_score, quiz_total) VALUES (?, ?, ?, ?)').run(
         hs.id,
-        'ps-1-giao-dien-canvas',
+        'icdl-tiet-08',
         2,
         2
       );

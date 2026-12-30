@@ -48,7 +48,7 @@ async function createInitialDb(hashPasswordFn) {
     customExercises: [],
     deletedExerciseIds: [],
     lessonProgress: [
-      { userId: 2, lessonId: 'ps-1-giao-dien-canvas', quizScore: 2, quizTotal: 2, completedAt: '2026-10-12T08:00:00Z' },
+      { userId: 2, lessonId: 'icdl-tiet-08', quizScore: 1, quizTotal: 1, completedAt: '2026-10-12T08:00:00Z' },
     ],
     submissions: [
       { id: 1, userId: 2, exerciseId: 'ex-ps-1', category: 'lam-quen', mode: 'studio', score: 9.2, layer1Score: 2.8, layer2Score: 6.4, passed: true, xpEarned: 70, fileName: '', createdAt: '2026-10-12T08:30:00Z' },

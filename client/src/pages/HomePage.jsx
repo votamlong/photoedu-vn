@@ -33,7 +33,7 @@ export default function HomePage() {
               Làm chủ <span className="text-[#31A8FF]">Adobe Photoshop</span> từ A–Z với Studio Chấm bài Tự động
             </h1>
             <p className="text-sm md:text-base text-blue-100 leading-relaxed max-w-2xl">
-              Học lý thuyết trực quan qua 12 chuyên đề theo khối lớp, thực hành thiết kế trực tiếp bằng Layer, Mặt nạ (Mask), Chỉnh màu (Adjustments), Cọ vẽ (Brush), Typography ngay trên trình duyệt — hệ thống chấm điểm 2 lớp (10 điểm) và gợi ý sửa lỗi chi tiết.
+              Bám sát trọn vẹn <strong>35 Tiết Phân phối chương trình ICDL Digital Student Lớp 9 (Image Editing)</strong> &amp; học liệu Photoshop CS6: học lý thuyết từng tiết, thực hành bài số 2–7 &amp; kiểm tra cuối môn ngay trên Web Studio hoặc mở trực tiếp Adobe Photoshop thật có chấm điểm 2 lớp!
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
@@ -61,10 +61,10 @@ export default function HomePage() {
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
             {[
-              { title: '12 Bài Lý thuyết', sub: 'Xuyên suốt Lớp 6 → 9', icon: BookOpen, color: 'text-[#31A8FF]' },
-              { title: '10 Dự án Thực hành', sub: 'Tự chấm 2 lớp thang 10', icon: Layers, color: 'text-[#FFAB19]' },
-              { title: '8 Thư mục Học liệu', sub: 'PDF & Tệp mẫu đồng bộ', icon: FolderOpen, color: 'text-emerald-300' },
-              { title: 'AI Gemini Cho GV', sub: 'Soạn đề & Tuyển đội tuyển', icon: Award, color: 'text-purple-300' },
+              { title: '35 Tiết Lý thuyết', sub: 'Chuẩn PPCT ICDL Image Editing', icon: BookOpen, color: 'text-[#31A8FF]' },
+              { title: '19 Dự án Thực hành', sub: 'Đủ Bài TH 2–7 & Kiểm tra Tiết 35', icon: Layers, color: 'text-[#FFAB19]' },
+              { title: 'Gọi Photoshop Thật', sub: 'Mở CS6/CC + Thanh đề Skillsbox', icon: Brush, color: 'text-emerald-300' },
+              { title: 'AI Gemini Cho GV', sub: 'Soạn đề & Tuyển đội tuyển ACP', icon: Award, color: 'text-purple-300' },
             ].map((card, i) => {
               const Icon = card.icon;
               return (

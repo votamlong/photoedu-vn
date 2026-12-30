@@ -4,6 +4,7 @@ import { Award, Trophy, CheckCircle2, XCircle, Clock, BookOpen, Brush } from 'lu
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { BADGE_CATALOG, PS_CATEGORIES } from '@shared/constants.js';
+import { LESSONS } from '@shared/lessonsData.js';
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -53,7 +54,7 @@ export default function ProfilePage() {
           </div>
           <div className="rounded-2xl bg-white/10 border border-white/20 px-4 py-3 text-center">
             <div className="text-xs text-blue-100">Bài lý thuyết</div>
-            <div className="font-display text-2xl font-bold">{user.completedLessons?.length || 0}/12</div>
+            <div className="font-display text-2xl font-bold">{user.completedLessons?.length || 0}/{LESSONS.length}</div>
           </div>
         </div>
       </div>
@@ -64,7 +65,7 @@ export default function ProfilePage() {
           <Award className="h-5 w-5 text-[#FFAB19]" /> Bộ sưu tập Huy hiệu Photoshop
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {BADGE_CATALOG.map((b) => {
+          {Object.values(BADGE_CATALOG).map((b) => {
             const unlocked = earnedMap.has(b.id);
             return (
               <div
@@ -80,8 +81,8 @@ export default function ProfilePage() {
                   <Trophy className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="font-bold text-sm text-slate-900">{b.title}</div>
-                  <div className="text-xs text-slate-600 mt-0.5">{b.desc}</div>
+                  <div className="font-bold text-sm text-slate-900">{b.name}</div>
+                  <div className="text-xs text-slate-600 mt-0.5">{b.description}</div>
                 </div>
               </div>
             );

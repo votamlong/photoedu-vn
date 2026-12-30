@@ -7,6 +7,7 @@ import path from 'node:path';
 const tmpDbPath = path.join(os.tmpdir(), `photoedu-test-${Date.now()}.db`);
 process.env.PHOTOEDU_DB_PATH = tmpDbPath;
 
+const { LESSONS } = await import('../../shared/lessonsData.js');
 const { EXERCISES } = await import('../../shared/exercisesData.js');
 const { gradePhotoshop } = await import('../../shared/autoGrader.js');
 const { exportPsdBuffer, parsePsdBuffer } = await import('../../shared/psdCodec.js');
@@ -23,7 +24,13 @@ async function jsonReq(urlPath, options = {}) {
 }
 
 try {
-  console.log('1. Checking all 10 Photoshop exercises with gradePhotoshop (Solution = 10/10)...');
+  console.log('1. Checking all 35 PPCT ICDL lessons & 19 Photoshop exercises (Solution = 10/10)...');
+  assert.equal(LESSONS.length, 35, 'Expected full 35 Tiết per 9._PPCT_lop_9_quoc_te_-_Image_Editing.pdf');
+  const exIds = new Set(EXERCISES.map((e) => e.id));
+  for (let i = 0; i < LESSONS.length; i++) {
+    assert.equal(LESSONS[i].tiet, i + 1, `Expected Tiết ${i + 1}`);
+    assert.ok(exIds.has(LESSONS[i].practiceExerciseId), `Invalid practiceExerciseId on Tiết ${i + 1}`);
+  }
   for (const ex of EXERCISES) {
     const solReport = gradePhotoshop(ex.solutionState, ex.rubric);
     assert.equal(
@@ -39,7 +46,7 @@ try {
       `Expected starterState for ${ex.id} not to already score 10/10 (got ${startReport.totalScore})`
     );
   }
-  console.log(`   Verified ${EXERCISES.length}/10 exercises pass 10/10 on solutionState.`);
+  console.log(`   Verified 35/35 Tiết PPCT & ${EXERCISES.length}/${EXERCISES.length} exercises pass 10/10 on solutionState.`);
 
   console.log('2. Testing Auth (Teacher login, Student register, Self change-password, Multi-Teacher)...');
   const teacherLogin = await jsonReq('/api/auth/login', {

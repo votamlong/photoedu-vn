@@ -271,7 +271,7 @@ async function ensureD1Ready(db) {
     const hs8 = await db.prepare('SELECT id FROM users WHERE username = ?').bind('hocsinh8').first();
     const hs9 = await db.prepare('SELECT id FROM users WHERE username = ?').bind('hocsinh9').first();
     if (hs) {
-      await db.prepare('INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id, quiz_score, quiz_total) VALUES (?, ?, ?, ?)').bind(hs.id, 'ps-1-giao-dien-canvas', 2, 2).run();
+      await db.prepare('INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id, quiz_score, quiz_total) VALUES (?, ?, ?, ?)').bind(hs.id, 'icdl-tiet-08', 1, 1).run();
       await db.prepare('INSERT OR IGNORE INTO badges (user_id, badge_id) VALUES (?, ?)').bind(hs.id, 'first-step').run();
       await db
         .prepare('INSERT INTO submissions (user_id, exercise_id, category, mode, score, layer1_score, layer2_score, passed, xp_earned, report_json, file_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -417,9 +417,11 @@ async function handleApi(request, env, ctx, fetchImpl = fetch) {
     const category = url.searchParams.get('category');
     const grade = url.searchParams.get('grade');
     const level = url.searchParams.get('level');
+    const chapterId = url.searchParams.get('chapterId');
     if (category) list = list.filter((l) => l.category === category);
-    if (grade) list = list.filter((l) => l.grade === Number(grade));
+    if (grade) list = list.filter((l) => l.grade === Number(grade) || l.grades?.includes(Number(grade)));
     if (level) list = list.filter((l) => l.level === level);
+    if (chapterId) list = list.filter((l) => l.chapterId === chapterId);
     return jsonResponse({ lessons: list }, 200, request);
   }
 

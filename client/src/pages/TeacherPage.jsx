@@ -330,7 +330,7 @@ export default function TeacherPage() {
                     </td>
                     <td className="p-3">Khối {st.grade} • {st.className}</td>
                     <td className="p-3 font-semibold text-amber-600">{st.xp} XP</td>
-                    <td className="p-3">{st.lessonsCompleted}/12</td>
+                    <td className="p-3">{st.lessonsCompleted}/35</td>
                     <td className="p-3">{st.basicScore ?? '—'}</td>
                     <td className="p-3">{st.layerMaskScore ?? '—'}</td>
                     <td className="p-3">{st.retouchScore ?? '—'}</td>
