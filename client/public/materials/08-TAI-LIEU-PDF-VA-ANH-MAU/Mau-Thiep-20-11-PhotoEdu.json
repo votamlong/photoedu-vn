@@ -1,0 +1,109 @@
+{
+  "width": 800,
+  "height": 600,
+  "backgroundColor": "#FFF7ED",
+  "cropApplied": false,
+  "layers": [
+    {
+      "id": "bg-flower",
+      "name": "Ảnh nền 20/11",
+      "type": "image",
+      "presetId": "teacher-day",
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600,
+      "opacity": 100,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 8,
+        "contrast": 10,
+        "saturation": 10,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "shape-box",
+      "name": "Khung lót chữ bán trong suốt",
+      "type": "shape",
+      "shapeType": "rect",
+      "fillColor": "#7C2D12",
+      "strokeColor": "#FDE68A",
+      "strokeWidth": 3,
+      "x": 50,
+      "y": 170,
+      "width": 700,
+      "height": 210,
+      "opacity": 80,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "txt-main",
+      "name": "Tiêu đề 20/11",
+      "type": "text",
+      "text": "CHÚC MỪNG NGÀY NHÀ GIÁO 20/11",
+      "x": 60,
+      "y": 200,
+      "width": 680,
+      "height": 75,
+      "fontFamily": "Fredoka",
+      "fontSize": 42,
+      "bold": true,
+      "color": "#FFFFFF",
+      "align": "center",
+      "opacity": 100,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "txt-sub",
+      "name": "Lời chúc 20/11",
+      "type": "text",
+      "text": "Tri ân Thầy Cô — Người lái đò thầm lặng",
+      "x": 90,
+      "y": 290,
+      "width": 620,
+      "height": 55,
+      "fontFamily": "Be Vietnam Pro",
+      "fontSize": 24,
+      "bold": true,
+      "color": "#FEF3C7",
+      "align": "center",
+      "opacity": 100,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    }
+  ]
+}

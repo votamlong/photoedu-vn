@@ -1,0 +1,133 @@
+{
+  "width": 800,
+  "height": 600,
+  "backgroundColor": "#09152B",
+  "cropApplied": false,
+  "layers": [
+    {
+      "id": "bg-cyber",
+      "name": "Nền An toàn Mạng",
+      "type": "image",
+      "presetId": "cyber-shield",
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600,
+      "opacity": 100,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 18,
+        "saturation": 15,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "fx-light",
+      "name": "Hào quang Công nghệ (Screen + Mask)",
+      "type": "image",
+      "presetId": "light-flare",
+      "x": 0,
+      "y": 0,
+      "width": 800,
+      "height": 600,
+      "opacity": 85,
+      "blendMode": "screen",
+      "visible": true,
+      "maskEnabled": true,
+      "maskType": "center-circle",
+      "adjustments": {
+        "brightness": 5,
+        "contrast": 10,
+        "saturation": 10,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "shape-panel",
+      "name": "Bảng Nguyên tắc An toàn",
+      "type": "shape",
+      "shapeType": "rect",
+      "fillColor": "#0F172A",
+      "strokeColor": "#31A8FF",
+      "strokeWidth": 3,
+      "x": 80,
+      "y": 350,
+      "width": 640,
+      "height": 180,
+      "opacity": 85,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "txt-headline",
+      "name": "Tiêu đề An toàn Internet",
+      "type": "text",
+      "text": "AN TOÀN INTERNET HỌC ĐƯỜNG",
+      "x": 50,
+      "y": 65,
+      "width": 700,
+      "height": 70,
+      "fontFamily": "Fredoka",
+      "fontSize": 42,
+      "bold": true,
+      "color": "#FFFFFF",
+      "align": "center",
+      "opacity": 100,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    },
+    {
+      "id": "txt-tips",
+      "name": "Nội dung 3 nguyên tắc",
+      "type": "text",
+      "text": "• Sử dụng Mật khẩu mạnh & Xác thực 2 lớp\n• Không chia sẻ mã OTP và thông tin cá nhân cho người lạ",
+      "x": 110,
+      "y": 385,
+      "width": 580,
+      "height": 110,
+      "fontFamily": "Be Vietnam Pro",
+      "fontSize": 22,
+      "bold": true,
+      "color": "#E0F2FE",
+      "align": "left",
+      "opacity": 100,
+      "blendMode": "normal",
+      "visible": true,
+      "adjustments": {
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "blur": 0,
+        "grayscale": 0,
+        "sepia": 0
+      },
+      "strokes": []
+    }
+  ]
+}
