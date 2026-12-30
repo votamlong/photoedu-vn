@@ -15,6 +15,17 @@ using System.Runtime.InteropServices;
 public class PhotoWin32 {
   public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
+  [StructLayout(LayoutKind.Sequential)]
+  public struct RECT {
+    public int Left;
+    public int Top;
+    public int Right;
+    public int Bottom;
+  }
+
+  [DllImport("user32.dll")]
+  public static extern bool SetProcessDPIAware();
+
   [DllImport("kernel32.dll")]
   public static extern IntPtr GetConsoleWindow();
 
@@ -23,6 +34,12 @@ public class PhotoWin32 {
 
   [DllImport("user32.dll")]
   public static extern bool IsWindowVisible(IntPtr hWnd);
+
+  [DllImport("user32.dll")]
+  public static extern bool IsZoomed(IntPtr hWnd);
+
+  [DllImport("user32.dll")]
+  public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
   [DllImport("user32.dll", CharSet = CharSet.Auto)]
   public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
@@ -34,7 +51,7 @@ public class PhotoWin32 {
   public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
   [DllImport("user32.dll")]
-  public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint);
+  public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
   public static void HideConsole() {
     IntPtr hConsole = GetConsoleWindow();
@@ -48,10 +65,11 @@ public class PhotoWin32 {
     string fileBase = System.IO.Path.GetFileNameWithoutExtension(targetFileName).ToLowerInvariant();
     EnumWindows((hWnd, lParam) => {
       if (!IsWindowVisible(hWnd)) return true;
-      var sb = new StringBuilder(512);
-      GetWindowText(hWnd, sb, sb.Capacity);
-      string title = sb.ToString().ToLowerInvariant();
-      if (string.IsNullOrWhiteSpace(title)) return true;
+      RECT r;
+      if (!GetWindowRect(hWnd, out r)) return true;
+      // Ignore tiny splash screens / floating toolbars / hidden helper windows
+      if ((r.Right - r.Left) < 520 || (r.Bottom - r.Top) < 360) return true;
+
       uint pid;
       GetWindowThreadProcessId(hWnd, out pid);
       try {
@@ -62,7 +80,11 @@ public class PhotoWin32 {
           return false;
         }
       } catch {}
-      if (title.Contains("adobe photoshop") || title.Contains(fileBase)) {
+
+      var sb = new StringBuilder(512);
+      GetWindowText(hWnd, sb, sb.Capacity);
+      string title = sb.ToString().ToLowerInvariant();
+      if (title.Contains("adobe photoshop") || (!string.IsNullOrEmpty(fileBase) && title.Contains(fileBase))) {
         found = hWnd;
       }
       return true;
@@ -72,6 +94,8 @@ public class PhotoWin32 {
 }
 "@
 
+# Enable DPI awareness BEFORE reading Screen bounds so WinForms and Win32 coordinates match 1:1
+try { [PhotoWin32]::SetProcessDPIAware() | Out-Null } catch {}
 [PhotoWin32]::HideConsole()
 
 $jsonRaw = [System.IO.File]::ReadAllText($ConfigPath, [System.Text.Encoding]::UTF8)
@@ -86,7 +110,9 @@ $flagColor  = [System.Drawing.ColorTranslator]::FromHtml('#F59E0B')
 $borderGray = [System.Drawing.ColorTranslator]::FromHtml('#CBD5E1')
 
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-$hudHeight = 236
+$hudExpandedHeight = 186
+$hudCollapsedHeight = 54
+$script:isCollapsed = $false
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "PhotoEdu VN — Skillsbox ACP ($($cfg.appLabel))"
@@ -97,23 +123,37 @@ $form.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
 $form.Left = $screen.Left
 $form.Top = $screen.Top
 $form.Width = $screen.Width
-$form.Height = $hudHeight
+$form.Height = $hudExpandedHeight
 $form.BackColor = [System.Drawing.Color]::White
 $form.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
 
-function Snap-PhotoshopWindow {
+function Snap-PhotoshopWindow([bool]$onlyIfOverlapping = $false) {
   $hwnd = [PhotoWin32]::FindPhotoshopWindow($cfg.fileName)
-  if ($hwnd -ne [IntPtr]::Zero) {
-    [PhotoWin32]::ShowWindow($hwnd, 9) | Out-Null
-    $psTop = $screen.Top + $form.Height
-    $psHeight = [Math]::Max(340, $screen.Height - $form.Height)
-    [PhotoWin32]::MoveWindow($hwnd, $screen.Left, $psTop, $screen.Width, $psHeight, $true) | Out-Null
-    return $true
+  if ($hwnd -eq [IntPtr]::Zero) { return $false }
+
+  $targetTop = $screen.Top + $form.Height
+  $targetHeight = [Math]::Max(340, $screen.Height - $form.Height)
+
+  if ($onlyIfOverlapping) {
+    $rect = New-Object PhotoWin32+RECT
+    if ([PhotoWin32]::GetWindowRect($hwnd, [ref]$rect)) {
+      $isMax = [PhotoWin32]::IsZoomed($hwnd)
+      # Only pull down if Photoshop is maximized behind the HUD or its top bar sits above HUD bottom!
+      if (-not $isMax -and $rect.Top -ge ($targetTop - 2) -and $rect.Bottom -le ($screen.Bottom + 10)) {
+        return $true
+      }
+    }
   }
-  return $false
+
+  if ([PhotoWin32]::IsZoomed($hwnd)) {
+    [PhotoWin32]::ShowWindow($hwnd, 9) | Out-Null # SW_RESTORE so Windows allows moving Top below HUD
+  }
+  # SWP_NOZORDER (0x0004) | SWP_NOACTIVATE (0x0010) | SWP_SHOWWINDOW (0x0040)
+  [PhotoWin32]::SetWindowPos($hwnd, [IntPtr]::Zero, $screen.Left, $targetTop, $screen.Width, $targetHeight, 0x0054) | Out-Null
+  return $true
 }
 
-# ROW 1
+# ROW 1: Compact Skillsbox Header Bar (52px)
 $topBar = New-Object System.Windows.Forms.Panel
 $topBar.Left = 0
 $topBar.Top = 0
@@ -125,10 +165,10 @@ $form.Controls.Add($topBar)
 $lblBrand = New-Object System.Windows.Forms.Label
 $lblBrand.Text = " PhotoEdu | Skillsbox ACP"
 $lblBrand.ForeColor = $psAccent
-$lblBrand.Font = New-Object System.Drawing.Font("Segoe UI", 13.5, [System.Drawing.FontStyle]::Bold)
+$lblBrand.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $lblBrand.Left = 10
 $lblBrand.Top = 8
-$lblBrand.Width = 248
+$lblBrand.Width = 235
 $lblBrand.Height = 36
 $lblBrand.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $topBar.Controls.Add($lblBrand)
@@ -150,19 +190,20 @@ function New-TopBtn($text, $left, $width, $bgHex, $fgColor) {
   return $b
 }
 
-$btnPrev = New-TopBtn "Trước" 262 68 '#E2E8F0' ([System.Drawing.Color]::FromArgb(30,41,59))
-$btnNav  = New-TopBtn "Căn lại Photoshop" 336 142 '#E2E8F0' ([System.Drawing.Color]::FromArgb(30,41,59))
-$btnNext = New-TopBtn "Tiếp" 484 68 '#E2E8F0' ([System.Drawing.Color]::FromArgb(30,41,59))
+$btnPrev     = New-TopBtn "Trước" 250 64 '#E2E8F0' ([System.Drawing.Color]::FromArgb(30,41,59))
+$btnNav      = New-TopBtn "Căn Photoshop" 318 118 '#E2E8F0' ([System.Drawing.Color]::FromArgb(30,41,59))
+$btnNext     = New-TopBtn "Tiếp" 440 64 '#E2E8F0' ([System.Drawing.Color]::FromArgb(30,41,59))
+$btnCollapse = New-TopBtn "▲ Thu gọn" 510 96 '#DBEAFE' $psAccent
 
 $lblAppBadge = New-Object System.Windows.Forms.Label
 $lblAppBadge.Text = " $($cfg.appLabel) "
 $lblAppBadge.BackColor = $psBlue
 $lblAppBadge.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#31A8FF')
-$lblAppBadge.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-$lblAppBadge.Left = 562
+$lblAppBadge.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
+$lblAppBadge.Left = 614
 $lblAppBadge.Top = 14
 $lblAppBadge.AutoSize = $true
-$lblAppBadge.Padding = New-Object System.Windows.Forms.Padding(6, 3, 6, 3)
+$lblAppBadge.Padding = New-Object System.Windows.Forms.Padding(5, 3, 5, 3)
 $topBar.Controls.Add($lblAppBadge)
 
 $script:secondsLeft = [int]$cfg.durationSeconds
@@ -183,20 +224,20 @@ $btnHint    = New-TopBtn "Gợi ý" ($screen.Width - 352) 76 '#FEF3C7' ([System.
 $btnSuspend = New-TopBtn "|| Tạm dừng" ($screen.Width - 270) 110 '#F1F5F9' ([System.Drawing.Color]::FromArgb(30,41,59))
 $btnEndTest = New-TopBtn "✕ Kết thúc thi" ($screen.Width - 154) 138 '#FEE2E2' $failColor
 
-# ROW 2
+# ROW 2: Question Prompt Display Area (84px)
 $promptPanel = New-Object System.Windows.Forms.Panel
 $promptPanel.Left = 0
 $promptPanel.Top = 52
 $promptPanel.Width = $screen.Width
-$promptPanel.Height = 132
+$promptPanel.Height = 84
 $promptPanel.BackColor = [System.Drawing.Color]::White
 $form.Controls.Add($promptPanel)
 
 $lblExerciseSub = New-Object System.Windows.Forms.Label
 $lblExerciseSub.Left = 18
-$lblExerciseSub.Top = 6
+$lblExerciseSub.Top = 5
 $lblExerciseSub.Width = $screen.Width - 370
-$lblExerciseSub.Height = 20
+$lblExerciseSub.Height = 18
 $lblExerciseSub.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblExerciseSub.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#64748B')
 $lblExerciseSub.Text = "ĐỀ BÀI PHOTOSHOP: $($cfg.title)"
@@ -204,9 +245,9 @@ $promptPanel.Controls.Add($lblExerciseSub)
 
 $lblSaveStatus = New-Object System.Windows.Forms.Label
 $lblSaveStatus.Left = $screen.Width - 345
-$lblSaveStatus.Top = 6
+$lblSaveStatus.Top = 5
 $lblSaveStatus.Width = 330
-$lblSaveStatus.Height = 20
+$lblSaveStatus.Height = 18
 $lblSaveStatus.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSaveStatus.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#475569')
 $lblSaveStatus.TextAlign = [System.Drawing.ContentAlignment]::MiddleRight
@@ -218,20 +259,20 @@ $txtPrompt.Multiline = $true
 $txtPrompt.ReadOnly = $true
 $txtPrompt.BorderStyle = [System.Windows.Forms.BorderStyle]::None
 $txtPrompt.BackColor = [System.Drawing.Color]::White
-$txtPrompt.Font = New-Object System.Drawing.Font("Segoe UI", 12)
+$txtPrompt.Font = New-Object System.Drawing.Font("Segoe UI", 11.5)
 $txtPrompt.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#0F172A')
 $txtPrompt.Left = 18
-$txtPrompt.Top = 30
+$txtPrompt.Top = 26
 $txtPrompt.Width = $screen.Width - 36
-$txtPrompt.Height = 94
+$txtPrompt.Height = 54
 $promptPanel.Controls.Add($txtPrompt)
 
-# ROW 3
+# ROW 3: Question Strip + Answer (48px)
 $bottomBar = New-Object System.Windows.Forms.Panel
 $bottomBar.Left = 0
-$bottomBar.Top = 184
+$bottomBar.Top = 136
 $bottomBar.Width = $screen.Width
-$bottomBar.Height = 50
+$bottomBar.Height = 48
 $bottomBar.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#F8FAFC')
 $form.Controls.Add($bottomBar)
 
@@ -252,7 +293,7 @@ $script:flaggedMap = @{}
 $btnFirstArrow = New-Object System.Windows.Forms.Button
 $btnFirstArrow.Text = "«"
 $btnFirstArrow.Left = 14
-$btnFirstArrow.Top = 8
+$btnFirstArrow.Top = 7
 $btnFirstArrow.Width = 34
 $btnFirstArrow.Height = 34
 $btnFirstArrow.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
@@ -267,7 +308,7 @@ for ($i = 0; $i -lt $tasks.Count; $i++) {
   $qb.Text = "$($i + 1)"
   $qb.Tag = $i
   $qb.Left = $qX
-  $qb.Top = 8
+  $qb.Top = 7
   $qb.Width = 38
   $qb.Height = 34
   $qb.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
@@ -281,7 +322,7 @@ for ($i = 0; $i -lt $tasks.Count; $i++) {
 $btnLastArrow = New-Object System.Windows.Forms.Button
 $btnLastArrow.Text = "»"
 $btnLastArrow.Left = $qX
-$btnLastArrow.Top = 8
+$btnLastArrow.Top = 7
 $btnLastArrow.Width = 34
 $btnLastArrow.Height = 34
 $btnLastArrow.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
@@ -291,7 +332,7 @@ $bottomBar.Controls.Add($btnLastArrow)
 
 $lblScorePill = New-Object System.Windows.Forms.Label
 $lblScorePill.Left = $qX + 46
-$lblScorePill.Top = 10
+$lblScorePill.Top = 9
 $lblScorePill.Width = 280
 $lblScorePill.Height = 30
 $lblScorePill.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
@@ -303,7 +344,7 @@ $bottomBar.Controls.Add($lblScorePill)
 $btnFlag = New-Object System.Windows.Forms.Button
 $btnFlag.Text = "⚑ Đánh dấu"
 $btnFlag.Left = $screen.Width - 360
-$btnFlag.Top = 8
+$btnFlag.Top = 7
 $btnFlag.Width = 102
 $btnFlag.Height = 34
 $btnFlag.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
@@ -315,7 +356,7 @@ $bottomBar.Controls.Add($btnFlag)
 $btnClear = New-Object System.Windows.Forms.Button
 $btnClear.Text = "↻ Bỏ đánh dấu"
 $btnClear.Left = $screen.Width - 252
-$btnClear.Top = 8
+$btnClear.Top = 7
 $btnClear.Width = 110
 $btnClear.Height = 34
 $btnClear.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
@@ -327,7 +368,7 @@ $bottomBar.Controls.Add($btnClear)
 $btnAnswer = New-Object System.Windows.Forms.Button
 $btnAnswer.Text = "Answer (Chấm)"
 $btnAnswer.Left = $screen.Width - 136
-$btnAnswer.Top = 8
+$btnAnswer.Top = 7
 $btnAnswer.Width = 122
 $btnAnswer.Height = 34
 $btnAnswer.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
@@ -339,7 +380,7 @@ $bottomBar.Controls.Add($btnAnswer)
 
 $botBorder = New-Object System.Windows.Forms.Panel
 $botBorder.Left = 0
-$botBorder.Top = $hudHeight - 2
+$botBorder.Top = $hudExpandedHeight - 2
 $botBorder.Width = $screen.Width
 $botBorder.Height = 2
 $botBorder.BackColor = $skillsBlue
@@ -394,10 +435,28 @@ $btnNext.Add_Click({ if ($script:currentIdx -lt ($tasks.Count - 1)) { $script:cu
 $btnLastArrow.Add_Click({ $script:currentIdx = [Math]::Max(0, $tasks.Count - 1); Refresh-QuestionUI })
 
 $btnNav.Add_Click({
-  $ok = Snap-PhotoshopWindow
+  $ok = Snap-PhotoshopWindow $false
   if (-not $ok) {
     [System.Windows.Forms.MessageBox]::Show("Chưa tìm thấy cửa sổ Adobe Photoshop đang mở.", "Thông báo", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information) | Out-Null
   }
+})
+
+$btnCollapse.Add_Click({
+  $script:isCollapsed = -not $script:isCollapsed
+  if ($script:isCollapsed) {
+    $promptPanel.Visible = $false
+    $bottomBar.Visible = $false
+    $form.Height = $hudCollapsedHeight
+    $botBorder.Top = $hudCollapsedHeight - 2
+    $btnCollapse.Text = "▼ Mở rộng đề"
+  } else {
+    $promptPanel.Visible = $true
+    $bottomBar.Visible = $true
+    $form.Height = $hudExpandedHeight
+    $botBorder.Top = $hudExpandedHeight - 2
+    $btnCollapse.Text = "▲ Thu gọn"
+  }
+  Snap-PhotoshopWindow $false | Out-Null
 })
 
 $btnFlag.Add_Click({ $script:flaggedMap[$script:currentIdx] = -not [bool]$script:flaggedMap[$script:currentIdx]; Refresh-QuestionUI })
@@ -411,7 +470,6 @@ $btnSuspend.Add_Click({
   $btnSuspend.Text = if ($script:paused) { "▶ Tiếp tục" } else { "|| Tạm dừng" }
 })
 
-# Auto-save active Photoshop document via COM if open, then snapshot .psd
 function Try-SavePhotoshopAndSnapshot {
   try {
     $ps = [Runtime.InteropServices.Marshal]::GetActiveObject("Photoshop.Application")
@@ -419,7 +477,6 @@ function Try-SavePhotoshopAndSnapshot {
       $ps.ActiveDocument.Save()
     }
   } catch {
-    # Ignore COM error if Photoshop isn't exposed or already saved
   }
 
   if (Test-Path $cfg.filePath) {
@@ -521,7 +578,6 @@ $btnEndTest.Add_Click({
 })
 
 $script:initialMtime = [double]$cfg.initialModifiedMs
-$script:snapAttempts = 0
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 1000
 $timer.Add_Tick({
@@ -530,12 +586,9 @@ $timer.Add_Tick({
   $ss = ($script:secondsLeft % 60).ToString("00")
   $lblTimer.Text = "$mm`:$ss"
 
-  if ($script:snapAttempts -lt 10) {
-    $script:snapAttempts++
-    if ($script:snapAttempts -ge 3) {
-      if (Snap-PhotoshopWindow) { $script:snapAttempts = 99 }
-    }
-  }
+  # Continuously prevent Photoshop CS6/CC from maximizing underneath the TopMost Skillsbox bar
+  # and covering its top File / Edit / Image menu bar!
+  Snap-PhotoshopWindow $true | Out-Null
 
   if (Test-Path $cfg.filePath) {
     $fi = Get-Item $cfg.filePath
@@ -550,7 +603,7 @@ $timer.Start()
 
 $form.Add_Shown({
   $form.Activate()
-  Snap-PhotoshopWindow | Out-Null
+  Snap-PhotoshopWindow $false | Out-Null
 })
 
 Refresh-QuestionUI
